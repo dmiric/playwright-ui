@@ -1,10 +1,11 @@
 # Junior Hub test UI fork
 
 A fork of [Playwright](https://github.com/microsoft/playwright) that owns the
-test UI in `packages/trace-viewer`. Junior Hub adds a Documentation tab,
-collapsible panes and a review mode, then copies the built UI over the stock
-`playwright-core` assets. The runner, the test server and the WebSocket
-protocol stay stock.
+test UI in `packages/trace-viewer`. Junior Hub adds a full screen mode and
+layout changes, then copies the built UI over the stock `playwright-core`
+assets. The runner, the test server and the WebSocket protocol stay stock. The
+Documentation tab from the original brief was dropped by decision on 28 Nov
+2026.
 
 [BRIEF.md](BRIEF.md) is the specification. It is copied verbatim from Junior Hub
 commit `8c4e934` (`docs/PW-UI-FORK-BRIEF.md` on `develop`).
@@ -27,10 +28,9 @@ protocol that is not stable across releases.
 | Milestone | State |
 |---|---|
 | M0 | Done: the fork builds and the stock UI loads from it |
-| M2 | First slice done against a fixture map: Docs tab, test and step resolution, gap state |
 | M3 | In progress: full screen toggle done; pane collapse and review mode remain |
-| M4 | Assets path done: `ui-v1.63.0-jh.1` vendored and served on 8101; the docs map waits for M1 |
-| M1, M5 | Not started |
+| M4 | Assets path done: `ui-v1.63.0-jh.3` vendored and served on 8101 |
+| M1, M2, M5 | Dropped: the Documentation tab is not part of the UI |
 
 ## Build
 
@@ -70,15 +70,10 @@ diff -rq packages/playwright-core/lib/vite/traceViewer \
 
 ## Integration contract
 
-Junior Hub owns the copy step. It joins the two repositories with two things:
-
-1. The contents of `packages/playwright-core/lib/vite/traceViewer/`, copied
-   over `apps/site/node_modules/playwright-core/lib/vite/traceViewer/`.
-2. `test-docs.map.json`, copied next to `uiMode.html` in the same directory.
-
-The UI fetches `./test-docs.map.json` from its own origin and treats a missing
-or malformed file as "no documentation yet". No proxy, no package override and
-no server patch.
+Junior Hub owns the copy step. It joins the two repositories with one thing:
+the contents of `packages/playwright-core/lib/vite/traceViewer/`, copied over
+`apps/site/node_modules/playwright-core/lib/vite/traceViewer/`. No proxy, no
+package override and no server patch.
 
 Two operational rules from the brief:
 
@@ -95,18 +90,15 @@ merge:
 
 | File | Change |
 |---|---|
-| `packages/trace-viewer/src/ui/testDocs.ts` | New: map loader, test key resolution, step resolution |
-| `packages/trace-viewer/src/ui/docsTab.tsx` | New: Documentation tab |
-| `packages/trace-viewer/src/ui/docsTab.css` | New: styles |
-| `packages/trace-viewer/src/ui/workbench.tsx` | `testCase` prop and Docs tab; shared with the HTML report, so null-safe without a map |
-| `packages/trace-viewer/src/ui/uiModeTraceView.tsx` | Pass `item.testCase` and the full screen state to the workbench |
+| `packages/trace-viewer/src/ui/workbench.tsx` | Full screen props; hides the timeline and properties pane |
+| `packages/trace-viewer/src/ui/uiModeTraceView.tsx` | Pass the full screen state to the workbench |
 | `packages/trace-viewer/src/ui/snapshotTab.tsx` | Full screen button beside the new-tab button; full screen frame sizing |
 | `packages/trace-viewer/src/ui/snapshotTab.css` | Full screen frame padding and shadow |
 | `packages/trace-viewer/src/ui/actionList.css` | Action titles and subtitles wrap; chevron and duration stay on the first line |
 | `packages/trace-viewer/src/ui/uiModeView.tsx` | Full screen state; hides the test sidebar; collapse and review mode planned |
 | `packages/trace-viewer/src/ui/uiModeView.css` | Full screen sidebar hiding; collapse rules planned |
 | `packages/trace-viewer/src/ui/reviewLayout.ts` | Planned for M3: layout state and `localStorage` persistence |
-| `packages/trace-viewer/src/uiMode.tsx` | Planned: load the map, own review-mode state, set the window title |
+| `packages/trace-viewer/src/uiMode.tsx` | Planned: own review-mode state, set the window title |
 | `packages/trace-viewer/uiMode.html` | Planned: window title / identity |
 | `README.md` | Two-line fork banner so the repository is not mistaken for an official distribution |
 
@@ -133,17 +125,8 @@ find before editing the UI.
 
 M0 is recorded in [docs/M0-VERIFICATION.md](docs/M0-VERIFICATION.md): exact
 commands, output hashes, the served assets and a screenshot of the stock UI
-loaded from this build. M2's first slice is in
-[docs/M2-VERIFICATION.md](docs/M2-VERIFICATION.md): test-level docs, step-level
-docs and the gap state, all captured from the scratch harness. The M3 full
-screen toggle is in [docs/M3-FULLSCREEN.md](docs/M3-FULLSCREEN.md). The harness
-is in `m0/`.
-
-One contract detail: map keys are relative to the Playwright test directory
-(`mentor/onboarding.e2e.spec.ts`), while the UI has the absolute test file. The
-UI tries the `rootDir`-relative key first, then the longest key that is a path
-suffix of the test file. The generator can therefore key by test-directory path
-without the UI needing a `testDir` value it does not receive.
+loaded from this build. The M3 full screen toggle is in
+[docs/M3-FULLSCREEN.md](docs/M3-FULLSCREEN.md). The harness is in `m0/`.
 
 The remaining milestones are in BRIEF.md §5. The distribution and change loop
 is in [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md), the M4 evidence in

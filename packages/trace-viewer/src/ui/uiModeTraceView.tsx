@@ -104,7 +104,6 @@ export const TraceView: React.FC<{
     isLive={model?.isLive}
     status={item.treeItem?.status}
     defaultAnnotations={item.testCase?.annotations ?? []}
-    testCase={item.testCase}
     isFullscreen={isFullscreen}
     onToggleFullscreen={onToggleFullscreen}
     onOpenExternally={onOpenExternally}

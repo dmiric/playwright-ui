@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Rebuild the fork UI and install it, plus the docs map, into the scratch
-# playwright-core. This is the local equivalent of Junior Hub's sync step.
+# Rebuild the fork UI and install it into the scratch playwright-core. This is
+# the local equivalent of Junior Hub's sync step.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -16,9 +16,7 @@ fi
 
 rm -rf "$ASSETS"
 cp -a "$ROOT/packages/playwright-core/lib/vite/traceViewer" "$ASSETS"
-cp "$HERE/test-docs.map.json" "$ASSETS/test-docs.map.json"
 
 echo
 echo "Synced into scratch playwright-core:"
 echo "  $ASSETS"
-echo "  $ASSETS/test-docs.map.json"

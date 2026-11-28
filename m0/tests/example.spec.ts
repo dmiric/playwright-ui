@@ -22,7 +22,3 @@ test('stock runner loads the forked UI', async ({ page }) => {
     await expect(page.getByRole('heading')).toHaveText('M0');
   });
 });
-
-test('an unmapped test shows the gap', async ({ page }) => {
-  await page.setContent('<h1>No docs yet</h1>');
-});

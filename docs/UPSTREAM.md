@@ -11,8 +11,7 @@ into Junior Hub.
 
 ```text
 v1.63.0 tag
-  + fork setup, docs, test site, journeys
-  + Documentation tab
+  + fork setup, project docs, test site, journeys
   + full screen toggle
   + preview fill
   + action title wrapping
@@ -22,10 +21,9 @@ v1.63.0 tag
 - Upstream tags are the base. `develop` is the base plus our commits.
 - Keep each UI change in its own commit so an obsolete one can be dropped.
 - Never merge `upstream` into `develop`. Rebase onto the new tag.
-- The files we expect to touch are listed in [FORK.md](../FORK.md). New files
-  (`docsTab.tsx`, `testDocs.ts`) are the easy part; the edits to
-  `workbench.tsx`, `snapshotTab.tsx` and `uiModeView.tsx` are where conflicts
-  happen.
+- The files we expect to touch are listed in [FORK.md](../FORK.md). The edits
+to `workbench.tsx`, `snapshotTab.tsx` and `uiModeView.tsx` are where conflicts
+happen.
 
 ## Before the upgrade
 
@@ -73,9 +71,7 @@ vendor snapshot.
 
 | File | What to expect |
 |---|---|
-| `packages/trace-viewer/src/ui/docsTab.tsx` | New file; usually applies cleanly |
-| `packages/trace-viewer/src/ui/testDocs.ts` | New file; usually applies cleanly |
-| `packages/trace-viewer/src/ui/workbench.tsx` | Tab registration and props; port the Docs tab into the new tab API |
+| `packages/trace-viewer/src/ui/workbench.tsx` | Full screen props and pane hiding; re-apply to the new tab layout |
 | `packages/trace-viewer/src/ui/snapshotTab.tsx` | Toolbar button and full screen frame sizing; re-add beside the popout button |
 | `packages/trace-viewer/src/ui/uiModeView.tsx` | Full screen state and test sidebar hiding; re-apply to the new layout |
 | `packages/trace-viewer/src/ui/actionList.css` | Wrapping rules; keep upstream layout changes and add the wrap rules |
@@ -88,9 +84,8 @@ throws away the upstream fix. When a commit becomes empty, drop it with
 
 ## If upstream adopts the change
 
-Playwright has no UI plugin API, so the Documentation tab is likely to stay
-fork-only. The full screen button and the action-title wrapping are generic
-enough that upstream may add something similar.
+The full screen button and the action-title wrapping are generic enough that
+upstream may add something similar.
 
 If upstream merges our change, or ships an equivalent:
 

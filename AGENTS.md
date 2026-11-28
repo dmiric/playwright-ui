@@ -12,8 +12,6 @@ Hub.
 - The diff stays small and named. No reformatting, no dependency additions in
   v1, no changes outside `packages/trace-viewer` except project docs and the
   build script.
-- The docs panel is a consumer of `test-docs.map.json`. The documentation, the
-  `@docs` comments and the map generator belong to Junior Hub.
 - Apache-2.0. Keep `LICENSE` and `NOTICE`. Do not present the result as
   Playwright or use its name or logo in product copy.
 
@@ -75,19 +73,14 @@ long paragraphs.
 ## Where the work stands
 
 M0 is complete: the fork builds `packages/trace-viewer` and the stock UI loads
-from the output. M2's first slice is complete against a fixture map: the Docs
-tab resolves the selected test and its nearest `test.step`, shows the document
-status, and falls back to a gap state that names the spec file. See
-[docs/M2-VERIFICATION.md](docs/M2-VERIFICATION.md).
-
-M3 has started: the snapshot toolbar has a full screen toggle that hides the
+from the output. M3 has started: the snapshot toolbar has a full screen toggle that hides the
 test sidebar, timeline and properties pane while keeping the actions list and
 preview. See [docs/M3-FULLSCREEN.md](docs/M3-FULLSCREEN.md).
 
-M4's assets path is complete: `ui-v1.63.0-jh.1` is vendored in Junior Hub,
+M4's assets path is complete: `ui-v1.63.0-jh.3` is vendored in Junior Hub,
 synced by `pretest:e2e:ui`, checked in CI, and served on 8101. See
-[docs/M4-VERIFICATION.md](docs/M4-VERIFICATION.md). The docs map is still absent
-until the M1 generator lands.
+[docs/M4-VERIFICATION.md](docs/M4-VERIFICATION.md). The Documentation tab was
+dropped and is not part of the UI.
 
-The next work is the rest of M2 against a generated map, then per-pane collapse
-controls and review mode. See BRIEF.md §5 for the acceptance criteria.
+The next work is per-pane collapse controls and review mode. See BRIEF.md §5
+for the acceptance criteria.

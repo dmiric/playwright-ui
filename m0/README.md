@@ -18,9 +18,8 @@ PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers ./node_modules/.bin/playwright install ch
 ./sync-build.sh
 ```
 
-That runs `../scripts/build-trace-viewer.sh`, replaces the scratch
-`playwright-core/lib/vite/traceViewer/`, and copies `test-docs.map.json` next to
-`uiMode.html`. The map is the same contract Junior Hub uses.
+That runs `../scripts/build-trace-viewer.sh` and replaces the scratch
+`playwright-core/lib/vite/traceViewer/`. The copy is disposable.
 
 ## Run
 
@@ -37,9 +36,6 @@ Hub's 8101.
 
 ```bash
 PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node screenshot.mjs
-PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node screenshot-docs.mjs
-PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node screenshot-step-docs.mjs
-PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node screenshot-docs-gap.mjs
 ```
 
 With the UI server running, the full screen check runs a journey, toggles the
@@ -48,10 +44,6 @@ mode both ways, asserts the layout and refreshes its two screenshots:
 ```bash
 PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node fullscreen-check.mjs
 ```
-
-`test-docs.map.json` maps `tests/example.spec.ts` at test level, its
-`reads the heading` step, and deliberately leaves the second test unmapped so
-the gap state is testable.
 
 `tests/site.journey.spec.ts` drives `../test-site` on port 8123. The config
 starts that server automatically, so the journey suite needs no second shell.

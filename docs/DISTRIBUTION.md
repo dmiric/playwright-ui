@@ -19,9 +19,6 @@ Two things therefore have to be pinned together:
 1. `@playwright/test` / `playwright-core` in Junior Hub (currently `1.63.0`).
 2. The built UI assets (currently from `dmiric/playwright-ui` at `29ffc9d`).
 
-`test-docs.map.json` is generated from the Junior Hub checkout and is not part
-of the UI artifact.
-
 ## Options
 
 | Option | Fork setup | Upgrade | Repo cost | Main risk |
@@ -89,9 +86,6 @@ The UI build id can move independently of the Playwright version. The
 3. With `--check`, stop here and exit non-zero on a mismatch.
 4. Empty the `apps/site/node_modules/playwright-core/lib/vite/traceViewer/`
    directory and copy the vendored `traceViewer/` over it.
-5. Run `scripts/build-test-docs.mjs` to regenerate `test-docs.map.json` for this
-   checkout.
-6. Copy the map next to `uiMode.html`.
 
 Wire it first in `pretest:e2e:ui`:
 
@@ -115,7 +109,6 @@ UI out to other people.
 
 - `node scripts/sync-pw-ui.mjs --check` on every pull request: fails if the
   vendor directory and the Playwright pin disagree.
-- `npm run docs:map --check`: fails on a missing or renamed docs anchor.
 - `npm run typecheck`, `npm run lint` as usual.
 - Run `npm run test:e2e:ui` manually after a vendor change; UI mode is not a CI
   test.
@@ -153,7 +146,7 @@ snapshot in Junior Hub. Do not edit
 
 1. Change the UI in the fork.
 2. `./scripts/build-trace-viewer.sh`
-3. Check the layout and docs panel in the fork's scratch harness (`m0/`).
+3. Check the layout and full screen mode in the fork's scratch harness (`m0/`).
 4. Run the real Junior Hub suite against that build without committing it:
 
    ```bash
