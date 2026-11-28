@@ -44,3 +44,6 @@ playwright.env
 
 # Junior Hub fork: local npm cache (the default ~/.npm is not writable here)
 /.npm-cache/
+
+# packaged UI artifacts
+/dist/
