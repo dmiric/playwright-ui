@@ -220,6 +220,9 @@ makes Junior Hub heavier and turns every Playwright bump into a merge. The
 two-repo split exists to avoid that; keep the UI source in the fork and the
 built output in the vendor directory.
 
+The full rebase, conflict and upstream-adoption procedure is in
+[UPSTREAM.md](UPSTREAM.md).
+
 ## If the project grows
 
 If a second app needs the UI, or Playwright upgrades become frequent, publish

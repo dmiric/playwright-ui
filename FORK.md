@@ -145,4 +145,5 @@ without the UI needing a `testDir` value it does not receive.
 
 The remaining milestones are in BRIEF.md §5. The recommended way to ship the
 built assets to Junior Hub so a fork still works is in
-[docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
+[docs/DISTRIBUTION.md](docs/DISTRIBUTION.md). The rebase procedure for a new
+Playwright tag is in [docs/UPSTREAM.md](docs/UPSTREAM.md).
