@@ -100,6 +100,7 @@ merge:
 | `packages/trace-viewer/src/ui/uiModeTraceView.tsx` | Pass `item.testCase` and the full screen state to the workbench |
 | `packages/trace-viewer/src/ui/snapshotTab.tsx` | Full screen button beside the new-tab button; full screen frame sizing |
 | `packages/trace-viewer/src/ui/snapshotTab.css` | Full screen frame padding and shadow |
+| `packages/trace-viewer/src/ui/actionList.css` | Action titles and subtitles wrap; chevron and duration stay on the first line |
 | `packages/trace-viewer/src/ui/uiModeView.tsx` | Full screen state; hides the test sidebar; collapse and review mode planned |
 | `packages/trace-viewer/src/ui/uiModeView.css` | Full screen sidebar hiding; collapse rules planned |
 | `packages/trace-viewer/src/ui/reviewLayout.ts` | Planned for M3: layout state and `localStorage` persistence |

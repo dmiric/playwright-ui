@@ -15,7 +15,7 @@
 */
 
 .action-title > .hbox {
-  align-items: center;
+  align-items: flex-start;
 }
 
 .action-title-line {
@@ -25,16 +25,16 @@
 }
 
 .action-title-subtitle {
-  text-overflow: ellipsis;
-  overflow: hidden;
   color: var(--vscode-tab-inactiveForeground);
   margin-top: -8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .action-title-method {
-  white-space: pre;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-weight: 500;
 }
 
@@ -122,4 +122,9 @@
   flex: auto;
   display: flex;
   flex-direction: column;
+}
+
+/* Keep the chevron and duration on the first line when a title wraps. */
+.action-list-container .tree-view-entry {
+  align-items: flex-start;
 }
