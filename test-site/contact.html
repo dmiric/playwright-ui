@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Contact Northwind Studio about a brand site, product UI or content system project.">
+  <title>Contact — Northwind Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Northwind Studio home">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      Northwind Studio
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="about.html">About us</a>
+      <a href="contact.html" aria-current="page">Contact</a>
+      <a class="nav-cta" href="contact.html">Start a project</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <section class="page-head" aria-labelledby="contact-title">
+        <p class="eyebrow">Contact</p>
+        <h1 id="contact-title">Tell us what you are making.</h1>
+        <p class="lede">A few sentences are enough. Include the rough deadline and the decision that is stuck. We reply within two working days.</p>
+      </section>
+
+      <section class="section" aria-labelledby="contact-details-title">
+        <h2 id="contact-details-title" class="visually-hidden">Contact details and form</h2>
+        <div class="contact-grid">
+          <div>
+            <p class="eyebrow">The direct route</p>
+            <dl class="contact-list">
+              <div>
+                <dt>Email</dt>
+                <dd><a href="mailto:hello@northwind.example">hello@northwind.example</a></dd>
+              </div>
+              <div>
+                <dt>Phone</dt>
+                <dd><a href="tel:+15550102030">+1 (555) 010-2030</a></dd>
+              </div>
+              <div>
+                <dt>Studio</dt>
+                <dd>12 Harbor Lane, Suite 4<br>Portland, OR 97209</dd>
+              </div>
+              <div>
+                <dt>Hours</dt>
+                <dd>Monday to Thursday, 9am–4pm Pacific</dd>
+              </div>
+            </dl>
+            <p class="form-note">We are a fictional studio. The address, phone number and email are for testing only.</p>
+          </div>
+
+          <div class="form-panel">
+            <form action="mailto:hello@northwind.example" method="post" enctype="text/plain">
+              <div class="form-row">
+                <div class="field">
+                  <label for="name">Your name</label>
+                  <input id="name" name="name" type="text" autocomplete="name" placeholder="Ada Lovelace" required>
+                </div>
+                <div class="field">
+                  <label for="email">Email</label>
+                  <input id="email" name="email" type="email" autocomplete="email" placeholder="ada@example.com" required>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="project">What do you need?</label>
+                <select id="project" name="project">
+                  <option value="brand-site">A brand or editorial site</option>
+                  <option value="product-ui">A product interface</option>
+                  <option value="content-system">A content system</option>
+                  <option value="not-sure">Not sure yet</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="message">The short version</label>
+                <textarea id="message" name="message" placeholder="What are you making, who is it for, and what is the rough deadline?" required></textarea>
+              </div>
+
+              <button class="button button-primary" type="submit">Send project brief</button>
+              <p class="form-note">This demo form opens your email client. It has no server behind it.</p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="next-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">What happens next</p>
+            <h2 id="next-title">No funnel, just a reply.</h2>
+          </div>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <span class="card-number">01</span>
+            <h3>We read it</h3>
+            <p>One of the three of us reads the brief and checks it against the calendar.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">02</span>
+            <h3>We reply</h3>
+            <p>A short answer: we can help, we cannot, or we need one more detail.</p>
+          </article>
+          <article class="card">
+            <span class="card-number">03</span>
+            <h3>We talk</h3>
+            <p>A 30-minute call with the person who would do the work. No deck, no pitch.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 Northwind Studio. A fictional studio for testing.</p>
+    <nav aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="about.html">About us</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </footer>
+</body>
+</html>

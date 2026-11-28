@@ -31,6 +31,8 @@ Hub.
   `npm run test:e2e:ui`. A phone URL means the host's Tailscale address,
   `http://100.104.28.9:8101/`, and only while that server runs. Verify with
   `curl` before handing a URL over.
+- Static test site: `test-site/` has home, about and contact pages and no
+  build step. Serve it with `./test-site/serve.sh` on port 8123.
 
 ## Build and checks
 
