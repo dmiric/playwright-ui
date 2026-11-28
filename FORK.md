@@ -24,6 +24,12 @@ The tag is the same runner version Junior Hub has installed. The fork must not
 be used with a different `playwright-core`: the UI speaks a private WebSocket
 protocol that is not stable across releases.
 
+| Milestone | State |
+|---|---|
+| M0 | Done: the fork builds and the stock UI loads from it |
+| M2 | First slice done against a fixture map: Docs tab, test and step resolution, gap state |
+| M1, M3, M4, M5 | Not started |
+
 ## Build
 
 Install once:
@@ -87,14 +93,16 @@ merge:
 
 | File | Change |
 |---|---|
-| `packages/trace-viewer/src/uiMode.tsx` | Load the docs map, own the review-mode state, set the window title |
-| `packages/trace-viewer/src/ui/docsTab.tsx` | New Documentation tab |
-| `packages/trace-viewer/src/ui/docsTab.css` | New styles |
-| `packages/trace-viewer/src/ui/reviewLayout.ts` | New layout state and `localStorage` persistence |
-| `packages/trace-viewer/src/ui/workbench.tsx` | Register the Documentation tab; shared with the HTML report, so null-safe without a map |
-| `packages/trace-viewer/src/ui/uiModeView.tsx` | Collapse controls, review mode |
-| `packages/trace-viewer/src/ui/uiModeView.css` | Layout rules |
-| `packages/trace-viewer/uiMode.html` | Window title / identity |
+| `packages/trace-viewer/src/ui/testDocs.ts` | New: map loader, test key resolution, step resolution |
+| `packages/trace-viewer/src/ui/docsTab.tsx` | New: Documentation tab |
+| `packages/trace-viewer/src/ui/docsTab.css` | New: styles |
+| `packages/trace-viewer/src/ui/workbench.tsx` | `testCase` prop and Docs tab; shared with the HTML report, so null-safe without a map |
+| `packages/trace-viewer/src/ui/uiModeTraceView.tsx` | Pass `item.testCase` to the workbench |
+| `packages/trace-viewer/src/ui/reviewLayout.ts` | Planned for M3: layout state and `localStorage` persistence |
+| `packages/trace-viewer/src/ui/uiModeView.tsx` | Planned for M3: collapse controls, review mode |
+| `packages/trace-viewer/src/ui/uiModeView.css` | Planned for M3: layout rules |
+| `packages/trace-viewer/src/uiMode.tsx` | Planned: load the map, own review-mode state, set the window title |
+| `packages/trace-viewer/uiMode.html` | Planned: window title / identity |
 | `README.md` | Two-line fork banner so the repository is not mistaken for an official distribution |
 
 `workbench.tsx` is shared with `playwright-report`. A test report has no docs
@@ -120,6 +128,15 @@ find before editing the UI.
 
 M0 is recorded in [docs/M0-VERIFICATION.md](docs/M0-VERIFICATION.md): exact
 commands, output hashes, the served assets and a screenshot of the stock UI
-loaded from this build. The scratch harness is in `m0/`.
+loaded from this build. M2's first slice is in
+[docs/M2-VERIFICATION.md](docs/M2-VERIFICATION.md): test-level docs, step-level
+docs and the gap state, all captured from the scratch harness. The harness is
+in `m0/`.
+
+One contract detail: map keys are relative to the Playwright test directory
+(`mentor/onboarding.e2e.spec.ts`), while the UI has the absolute test file. The
+UI tries the `rootDir`-relative key first, then the longest key that is a path
+suffix of the test file. The generator can therefore key by test-directory path
+without the UI needing a `testDir` value it does not receive.
 
 The remaining milestones are in BRIEF.md §5.

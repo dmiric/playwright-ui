@@ -33,6 +33,7 @@ import { usePlayback, PlaybackScrubber } from './playbackControl';
 import { MetadataView } from './metadataView';
 import { AttachmentsTab } from './attachmentsTab';
 import { AnnotationsTab } from './annotationsTab';
+import { DocsTab } from './docsTab';
 import type { Boundaries } from './geometry';
 import { InspectorTab } from './inspectorTab';
 import { ToolbarButton } from '@web/components/toolbarButton';
@@ -43,6 +44,7 @@ import { testStatusIcon, testStatusText } from './testUtils';
 import type { UITestStatus } from './testUtils';
 import type { HighlightedElement } from './snapshotTab';
 import type { TestAnnotation } from '@playwright/test';
+import type * as reporterTypes from 'playwright/types/testReporter';
 import { MetadataWithCommitInfo } from '@testIsomorphic/types';
 import type { ActionGroup } from '@isomorphic/protocolFormatter';
 import { DialogToolbarButton } from '@web/components/dialogToolbarButton';
@@ -63,6 +65,7 @@ export type WorkbenchProps = {
   onOpenExternally?: (location: SourceLocation) => void;
   revealSource?: boolean;
   testRunMetadata?: MetadataWithCommitInfo;
+  testCase?: reporterTypes.TestCase;
 };
 
 export const Workbench: React.FunctionComponent<WorkbenchProps> = props => {
@@ -73,7 +76,7 @@ export const Workbench: React.FunctionComponent<WorkbenchProps> = props => {
 };
 
 const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition: string }> = props => {
-  const { partition, model, showSourcesFirst, rootDir, fallbackLocation, isLive, hideTimeline, status, inert, onOpenExternally, revealSource, testRunMetadata } = props;
+  const { partition, model, showSourcesFirst, rootDir, fallbackLocation, isLive, hideTimeline, status, inert, onOpenExternally, revealSource, testRunMetadata, testCase } = props;
   // Default annotations come from the test model before the test runs, shown for the empty workbench / trace.
   const annotations = model?.annotations ?? props.defaultAnnotations;
 
@@ -305,6 +308,17 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
     };
     tabs.push(annotationsTab);
   }
+
+  const docsTab: TabbedPaneTabModel = {
+    id: 'docs',
+    title: 'Docs',
+    render: () => <DocsTab
+      testCase={testCase}
+      rootDir={rootDir}
+      actions={model?.actions}
+      selectedAction={selectedAction} />
+  };
+  tabs.push(docsTab);
 
   if (showSourcesFirst) {
     const sourceTabIndex = tabs.indexOf(sourceTab);

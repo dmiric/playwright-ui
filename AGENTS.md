@@ -42,9 +42,11 @@ Hub.
 - M0 harness: `m0/` runs stock `@playwright/test@1.63.0` against a scratch
   `playwright-core`, with the fork build copied over its
   `lib/vite/traceViewer/`. See `docs/M0-VERIFICATION.md`.
-- Before committing source changes, run `npm run flint` and rebuild. For
-  docs-only changes, rebuild and re-run the M0 check if the docs claim a build
-  fact.
+- Before committing source changes, run `npm run flint` and rebuild. A fresh
+  clone needs `npm run build` (or at least `node utils/generate_injected.js`)
+  before `npm run tsc`, because the injected sources and `coreBundle` are
+  generated. For docs-only changes, rebuild and re-run the M0 check if the docs
+  claim a build fact.
 - Long builds and browser downloads run as background jobs. End the turn rather
   than holding one stream open.
 - Do not leave the M0 server, `--ui` server or a test port running after a
@@ -71,7 +73,11 @@ long paragraphs.
 ## Where the work stands
 
 M0 is complete: the fork builds `packages/trace-viewer` and the stock UI loads
-from the output. The next work is the Documentation tab, then the collapsible
-panes and review mode, in that order. See BRIEF.md §5 for the acceptance
-criteria. Do not start the Junior Hub integration before the UI work is
-demonstrably working.
+from the output. M2's first slice is complete against a fixture map: the Docs
+tab resolves the selected test and its nearest `test.step`, shows the document
+status, and falls back to a gap state that names the spec file. See
+[docs/M2-VERIFICATION.md](docs/M2-VERIFICATION.md).
+
+The next work is the rest of M2 against a generated map, then the collapsible
+panes and review mode (M3). See BRIEF.md §5 for the acceptance criteria. Do not
+start the Junior Hub integration before the UI work is demonstrably working.

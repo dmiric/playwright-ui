@@ -1,0 +1,25 @@
+{
+  "generated": "2026-11-28T12:50:00Z",
+  "docs": {
+    "docs/M0.md": {
+      "title": "M0 harness",
+      "status": "verified locally (28 Nov 2026)"
+    }
+  },
+  "tests": {
+    "tests/example.spec.ts::stock runner loads the forked UI": {
+      "doc": "docs/M0.md",
+      "anchor": "m0-harness",
+      "heading": "M0 harness",
+      "section": "## M0 harness\n\nThe scratch harness runs stock `@playwright/test` against a scratch\n`playwright-core` whose trace viewer assets were replaced by the fork build.\n\nIt proves the UI loads before any source change.",
+      "steps": {
+        "reads the heading": {
+          "doc": "docs/M0.md",
+          "anchor": "reads-the-heading",
+          "heading": "Reads the heading",
+          "section": "### Reads the heading\n\nThe first step checks the rendered heading. This fixture exists to prove that\nstep selection resolves to a different section than the test."
+        }
+      }
+    }
+  }
+}
