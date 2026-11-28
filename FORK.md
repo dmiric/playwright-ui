@@ -98,7 +98,8 @@ merge:
 | `packages/trace-viewer/src/ui/docsTab.css` | New: styles |
 | `packages/trace-viewer/src/ui/workbench.tsx` | `testCase` prop and Docs tab; shared with the HTML report, so null-safe without a map |
 | `packages/trace-viewer/src/ui/uiModeTraceView.tsx` | Pass `item.testCase` and the full screen state to the workbench |
-| `packages/trace-viewer/src/ui/snapshotTab.tsx` | Full screen button beside the new-tab button |
+| `packages/trace-viewer/src/ui/snapshotTab.tsx` | Full screen button beside the new-tab button; full screen frame sizing |
+| `packages/trace-viewer/src/ui/snapshotTab.css` | Full screen frame padding and shadow |
 | `packages/trace-viewer/src/ui/uiModeView.tsx` | Full screen state; hides the test sidebar; collapse and review mode planned |
 | `packages/trace-viewer/src/ui/uiModeView.css` | Full screen sidebar hiding; collapse rules planned |
 | `packages/trace-viewer/src/ui/reviewLayout.ts` | Planned for M3: layout state and `localStorage` persistence |

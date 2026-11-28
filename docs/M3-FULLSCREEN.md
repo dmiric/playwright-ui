@@ -17,6 +17,11 @@ needs. Turning it off restores all three areas. The selected test survives both
 directions: the test list stays mounted and is hidden with CSS rather than
 unmounted, so its selection effect does not clear the trace.
 
+In full screen the snapshot frame also fills the preview area. The wrapper's
+padding is removed and the browser frame is given 100% width and height, so
+the page reflows to the available space instead of being letterboxed above and
+below. Normal mode keeps the fitted frame and its margins.
+
 Entering full screen also closes the output panel, because the output toggle is
 in the hidden sidebar.
 
@@ -24,7 +29,8 @@ in the hidden sidebar.
 
 | File | Change |
 |---|---|
-| `packages/trace-viewer/src/ui/snapshotTab.tsx` | New toolbar button and its icon/title state |
+| `packages/trace-viewer/src/ui/snapshotTab.tsx` | New toolbar button and its icon/title state; full screen frame sizing |
+| `packages/trace-viewer/src/ui/snapshotTab.css` | Removes the wrapper padding and shadow in full screen |
 | `packages/trace-viewer/src/ui/uiModeView.tsx` | Owns the state, hides the test sidebar via class, passes it down |
 | `packages/trace-viewer/src/ui/uiModeView.css` | Hides the sidebar and resizer while keeping them mounted |
 | `packages/trace-viewer/src/ui/uiModeTraceView.tsx` | Forwards the state to the workbench |
@@ -61,7 +67,8 @@ PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node fullscreen-check.mjs
 
 The check runs the first journey, waits for its trace, toggles full screen,
 asserts that the test sidebar, timeline and properties pane are gone while the
-actions list and preview remain, then toggles back and asserts that everything
+actions list and preview remain, and asserts that the preview frame matches the
+wrapper's width and height. It then toggles back and asserts that everything
 returns with the selection intact.
 
 ## Limits

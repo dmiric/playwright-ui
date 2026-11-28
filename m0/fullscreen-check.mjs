@@ -35,6 +35,13 @@ assert.equal(await page.locator('.workbench > .split-view > .split-view-sidebar'
 assert.equal(await page.locator('.timeline-view-container').count(), 0);
 assert.equal(await actions.count(), 1);
 assert.equal(await page.locator('.snapshot-tab').isVisible(), true);
+
+// The frame should fill the wrapper in full screen, with no letterboxing.
+const wrapperBox = await page.locator('.snapshot-wrapper').boundingBox();
+const frameBox = await page.locator('.snapshot-container').boundingBox();
+assert.ok(wrapperBox && frameBox, 'preview boxes missing');
+assert.ok(Math.abs(wrapperBox.height - frameBox.height) <= 2, 'preview does not fill the wrapper height');
+assert.ok(Math.abs(wrapperBox.width - frameBox.width) <= 2, 'preview does not fill the wrapper width');
 await page.screenshot({ path: 'screenshot-fullscreen.png' });
 
 await toggle.click();

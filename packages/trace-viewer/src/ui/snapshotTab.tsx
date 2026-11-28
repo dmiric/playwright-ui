@@ -123,6 +123,7 @@ export const SnapshotTabsView: React.FunctionComponent<{
       setIsInspecting={setIsInspecting}
       highlightedElement={highlightedElement}
       setHighlightedElement={setHighlightedElement}
+      isFullscreen={isFullscreen}
     />}
   </div>;
 };
@@ -135,7 +136,8 @@ export const SnapshotView: React.FunctionComponent<{
   setIsInspecting: (isInspecting: boolean) => void,
   highlightedElement: HighlightedElement,
   setHighlightedElement: (element: HighlightedElement) => void,
-}> = ({ snapshotUrls, sdkLanguage, testIdAttributeName, isInspecting, setIsInspecting, highlightedElement, setHighlightedElement }) => {
+  isFullscreen?: boolean,
+}> = ({ snapshotUrls, sdkLanguage, testIdAttributeName, isInspecting, setIsInspecting, highlightedElement, setHighlightedElement, isFullscreen }) => {
   const iframeRef0 = React.useRef<HTMLIFrameElement>(null);
   const iframeRef1 = React.useRef<HTMLIFrameElement>(null);
   const [snapshotInfo, setSnapshotInfo] = React.useState<SnapshotInfo>({ viewport: kDefaultViewport, url: '' });
@@ -210,7 +212,7 @@ export const SnapshotView: React.FunctionComponent<{
       setHighlightedElement={setHighlightedElement}
       iframe={iframeRef1.current}
       iteration={loadingRef.current.iteration} />
-    <SnapshotWrapper snapshotInfo={snapshotInfo}>
+    <SnapshotWrapper snapshotInfo={snapshotInfo} isFullscreen={isFullscreen}>
       <div className='snapshot-switcher'>
         <iframe ref={iframeRef0} name='snapshot' title='DOM Snapshot' sandbox='allow-same-origin allow-scripts' className={clsx(loadingRef.current.visibleIframe === 0 && 'snapshot-visible')}></iframe>
         <iframe ref={iframeRef1} name='snapshot' title='DOM Snapshot' sandbox='allow-same-origin allow-scripts' className={clsx(loadingRef.current.visibleIframe === 1 && 'snapshot-visible')}></iframe>
@@ -221,7 +223,8 @@ export const SnapshotView: React.FunctionComponent<{
 
 const SnapshotWrapper: React.FunctionComponent<React.PropsWithChildren<{
   snapshotInfo: SnapshotInfo,
-}>> = ({ snapshotInfo, children }) => {
+  isFullscreen?: boolean,
+}>> = ({ snapshotInfo, children, isFullscreen }) => {
   const [measure, ref] = useMeasure<HTMLDivElement>();
 
   const windowHeaderHeight = 40;
@@ -247,18 +250,27 @@ const SnapshotWrapper: React.FunctionComponent<React.PropsWithChildren<{
     y: (measure.height - renderedBrowserFrameSize.height) / 2 - padding,
   };
 
-  return <div ref={ref} className='snapshot-wrapper'>
-    <div className='snapshot-container' style={{
-      width: renderedBrowserFrameSize.width + 'px',
-      height: renderedBrowserFrameSize.height + 'px',
-      transform: `translate(${translate.x}px, ${translate.y}px) scale(${scale})`,
-    }}>
+  const containerStyle = isFullscreen ? {
+    width: '100%',
+    height: '100%',
+  } : {
+    width: renderedBrowserFrameSize.width + 'px',
+    height: renderedBrowserFrameSize.height + 'px',
+    transform: `translate(${translate.x}px, ${translate.y}px) scale(${scale})`,
+  };
+  const contentStyle = isFullscreen ? {
+    width: '100%',
+    height: '100%',
+  } : {
+    width: snapshotContainerSize.width + 'px',
+    height: snapshotContainerSize.height + 'px',
+  };
+
+  return <div ref={ref} className={clsx('snapshot-wrapper', isFullscreen && 'snapshot-fullscreen')}>
+    <div className='snapshot-container' style={containerStyle}>
       <BrowserFrame url={snapshotInfo.url} />
       <div className='snapshot-browser-body'>
-        <div style={{
-          width: snapshotContainerSize.width + 'px',
-          height: snapshotContainerSize.height + 'px',
-        }}>
+        <div style={contentStyle}>
           {children}
         </div>
       </div>
