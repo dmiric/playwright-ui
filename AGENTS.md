@@ -77,10 +77,11 @@ from the output. M3 has started: the snapshot toolbar has a full screen toggle t
 test sidebar, timeline and properties pane while keeping the actions list and
 preview. See [docs/M3-FULLSCREEN.md](docs/M3-FULLSCREEN.md).
 
-M4's assets path is complete: `ui-v1.63.0-jh.3` is vendored in Junior Hub,
+M4's assets path is complete: `ui-v1.63.0-jh.4` is vendored in Junior Hub,
 synced by `pretest:e2e:ui`, checked in CI, and served on 8101. See
 [docs/M4-VERIFICATION.md](docs/M4-VERIFICATION.md). The Documentation tab was
-dropped and is not part of the UI.
+dropped. UI mode hides setup API calls from the Actions list by default; the
+filter button restores them.
 
 The next work is per-pane collapse controls and review mode. See BRIEF.md §5
 for the acceptance criteria.

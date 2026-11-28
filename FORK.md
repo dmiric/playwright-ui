@@ -1,11 +1,11 @@
 # Junior Hub test UI fork
 
 A fork of [Playwright](https://github.com/microsoft/playwright) that owns the
-test UI in `packages/trace-viewer`. Junior Hub adds a full screen mode and
-layout changes, then copies the built UI over the stock `playwright-core`
-assets. The runner, the test server and the WebSocket protocol stay stock. The
-Documentation tab from the original brief was dropped by decision on 28 Nov
-2026.
+test UI in `packages/trace-viewer`. Junior Hub adds a full screen mode, layout
+changes and an Actions filter for setup API calls, then copies the built UI over
+the stock `playwright-core` assets. The runner, the test server and the
+WebSocket protocol stay stock. The Documentation tab from the original brief
+was dropped by decision on 28 Nov 2026.
 
 [BRIEF.md](BRIEF.md) is the specification. It is copied verbatim from Junior Hub
 commit `8c4e934` (`docs/PW-UI-FORK-BRIEF.md` on `develop`).
@@ -29,7 +29,7 @@ protocol that is not stable across releases.
 |---|---|
 | M0 | Done: the fork builds and the stock UI loads from it |
 | M3 | In progress: full screen toggle done; pane collapse and review mode remain |
-| M4 | Assets path done: `ui-v1.63.0-jh.3` vendored and served on 8101 |
+| M4 | Assets path done: `ui-v1.63.0-jh.4` vendored and served on 8101 |
 | M1, M2, M5 | Dropped: the Documentation tab is not part of the UI |
 
 ## Build
@@ -75,6 +75,11 @@ the contents of `packages/playwright-core/lib/vite/traceViewer/`, copied over
 `apps/site/node_modules/playwright-core/lib/vite/traceViewer/`. No proxy, no
 package override and no server patch.
 
+In UI mode, actions with `class: APIRequestContext` are hidden from the Actions
+list by default. The filter button has a **Setup API calls** checkbox to show
+them again; the Network tab keeps every request. This keeps journey fixture
+JSON out of the action list without dropping trace detail.
+
 Two operational rules from the brief:
 
 - Bump a version query or unregister the service worker when the build id
@@ -90,7 +95,7 @@ merge:
 
 | File | Change |
 |---|---|
-| `packages/trace-viewer/src/ui/workbench.tsx` | Full screen props; hides the timeline and properties pane |
+| `packages/trace-viewer/src/ui/workbench.tsx` | Full screen props, pane hiding and the setup-API Actions filter |
 | `packages/trace-viewer/src/ui/uiModeTraceView.tsx` | Pass the full screen state to the workbench |
 | `packages/trace-viewer/src/ui/snapshotTab.tsx` | Full screen button beside the new-tab button; full screen frame sizing |
 | `packages/trace-viewer/src/ui/snapshotTab.css` | Full screen frame padding and shadow |
