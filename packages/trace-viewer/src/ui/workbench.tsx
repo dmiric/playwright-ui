@@ -84,6 +84,9 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
   const [selectedPropertiesTab, setSelectedPropertiesTab] = useSetting<string>('propertiesTab', showSourcesFirst ? 'source' : 'call');
   const [sidebarLocation, setSidebarLocation] = useSetting<'bottom' | 'right'>('propertiesSidebarLocation', 'bottom');
   const [actionsFilter] = useSetting<ActionGroup[]>('actionsFilter', []);
+  // API helpers create fixtures before the page steps. Hide them by default in
+  // UI mode so the Actions list reads as the journey; the Network tab keeps them.
+  const [hideApiCalls, setHideApiCalls] = useSetting<boolean>('hideApiCalls', !!showSourcesFirst);
 
   // Per-model settings, should be primitive non-retaining types.
   // These will be turned into per-model state in the following patches.
@@ -107,7 +110,8 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
     setRevealedErrorKey(undefined);
   }, [setSelectedCallId, setRevealedErrorKey]);
 
-  const actions = React.useMemo(() => model?.filteredActions(actionsFilter), [model, actionsFilter]);
+  const apiCallCount = React.useMemo(() => model?.actions.filter(action => action.class === 'APIRequestContext').length ?? 0, [model]);
+  const actions = React.useMemo(() => model?.filteredActions(actionsFilter).filter(action => !hideApiCalls || action.class !== 'APIRequestContext'), [model, actionsFilter, hideApiCalls]);
   const hiddenActionsCount = (model?.actions.length ?? 0) - (actions?.length ?? 0);
 
   const highlightedAction = React.useMemo(() => {
@@ -364,7 +368,12 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
     component: <MetadataView model={model}/>
   };
 
-  const actionsFilterWithCount = selectedNavigatorTab === 'actions' && <ActionsFilterButton counters={model?.actionCounters} hiddenActionsCount={hiddenActionsCount} />;
+  const actionsFilterWithCount = selectedNavigatorTab === 'actions' && <ActionsFilterButton
+    counters={model?.actionCounters}
+    hiddenActionsCount={hiddenActionsCount}
+    hideApiCalls={hideApiCalls}
+    setHideApiCalls={setHideApiCalls}
+    apiCallCount={apiCallCount} />;
 
   return <div className='vbox workbench' {...(inert ? { inert: true } : {})}>
     {!hideTimeline && !isFullscreen && <Timeline
@@ -425,7 +434,13 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
   </div>;
 };
 
-const ActionsFilterButton: React.FC<{ counters?: Map<string, number>; hiddenActionsCount: number }> = ({ counters, hiddenActionsCount }) => {
+const ActionsFilterButton: React.FC<{
+  counters?: Map<string, number>;
+  hiddenActionsCount: number;
+  hideApiCalls: boolean;
+  setHideApiCalls: (value: boolean) => void;
+  apiCallCount: number;
+}> = ({ counters, hiddenActionsCount, hideApiCalls, setHideApiCalls, apiCallCount }) => {
   const [actionsFilter, setActionsFilter] = useSetting<ActionGroup[]>('actionsFilter', []);
 
   const iconRef = React.useRef<HTMLButtonElement>(null);
@@ -437,6 +452,13 @@ const ActionsFilterButton: React.FC<{ counters?: Map<string, number>; hiddenActi
   return <DialogToolbarButton title='Filter actions' dialogDataTestId='actions-filter-dialog' buttonChildren={buttonChildren} anchorRef={iconRef} >
     <SettingsView
       settings={[
+        {
+          type: 'check',
+          value: hideApiCalls,
+          set: setHideApiCalls,
+          name: 'Setup API calls',
+          count: apiCallCount,
+        },
         {
           type: 'check',
           value: actionsFilter.includes('getter'),
