@@ -43,7 +43,7 @@ repository:
 - no second clone, no Playwright monorepo build, no npm publication;
 - works offline after `npm ci`;
 - the bytes are exact and checksummed;
-- a rollback is another directory;
+- a rollback is a git checkout, or a kept directory if you prefer;
 - a fork does not depend on the original author's registry account.
 
 The cost is 1.7 MB of generated assets per pinned Playwright version. Keep only
@@ -139,6 +139,86 @@ In Junior Hub:
 4. Run `npm run test:e2e`, then `npm run test:e2e:ui`.
 5. Update `TESTING.md` with the new versions and remove the old vendor
    directory.
+
+## Making more UI changes after the first vendor
+
+The vendor directory is a build artifact. The source stays in
+`dmiric/playwright-ui`. Make the change there, build, test, then refresh the
+snapshot in Junior Hub. Do not edit
+`apps/site/vendor/playwright-ui/.../traceViewer/` or the copy under
+`node_modules`; the next sync overwrites it and the source diff is lost.
+
+### Local iteration loop
+
+1. Change the UI in the fork.
+2. `./scripts/build-trace-viewer.sh`
+3. Check the layout and docs panel in the fork's scratch harness (`m0/`).
+4. Run the real Junior Hub suite against that build without committing it:
+
+   ```bash
+   cd /home/node/work/juniorhub
+   PW_UI_SOURCE=/home/node/work/playwright-ui/packages/playwright-core/lib/vite/traceViewer \
+     npm run test:e2e:ui
+   ```
+
+   `sync-pw-ui.mjs` copies from `PW_UI_SOURCE` for that run instead of the
+   vendor directory. The copy into `node_modules` stays disposable.
+
+5. When the change is good, commit and tag the fork as
+   `ui-v1.63.0-jh.2` (or the next UI build number).
+6. Refresh the snapshot in Junior Hub:
+
+   ```bash
+   node scripts/vendor-pw-ui.mjs \
+     --source /home/node/work/playwright-ui/packages/playwright-core/lib/vite/traceViewer \
+     --ui 1.63.0-jh.2
+   ```
+
+   The script copies `traceViewer/`, writes `manifest.json`, `SHA256SUMS` and
+   `SOURCE.md`, and keeps `LICENSE`/`NOTICE`.
+
+7. `node scripts/sync-pw-ui.mjs --check`, then `npm run test:e2e` and
+   `npm run test:e2e:ui`.
+8. Commit the vendor refresh in Junior Hub. The fork commit is referenced by
+   the manifest and `SOURCE.md`.
+
+`PW_UI_SOURCE` and `vendor-pw-ui.mjs` are the two additions the current
+recommendation needs; neither exists yet.
+
+### Versioning
+
+- `manifest.playwright` changes only when `@playwright/test` changes. UI-only
+  work keeps it at `1.63.0`.
+- `manifest.ui` moves on every UI build: `1.63.0-jh.1`, `1.63.0-jh.2`, and so
+  on.
+- One directory per Playwright version is enough: overwrite
+  `apps/site/vendor/playwright-ui/1.63.0/traceViewer/` and bump `manifest.ui`. Git history
+  and the fork tags are the rollback. If you want rollback without git, keep a
+  directory per UI build instead; the cost is 1.7 MB each.
+- The `--check` hash comparison turns a hand edit in `node_modules` into a
+  failed test run rather than a silent version skew.
+
+### Review and conflicts
+
+- Mark the snapshot as generated so review focuses on the manifest, not the
+  minified bundles. In Junior Hub's `.gitattributes`:
+
+  ```text
+  apps/site/vendor/playwright-ui/** -diff linguist-generated
+  ```
+
+- If two branches update the snapshot, resolve by rebuilding from the tagged
+  fork commit. Do not merge minified assets by hand.
+- Keep the previous snapshot until the new one passes. Switching back is a
+  revert of one directory and its manifest.
+
+### If you want one repository
+
+Editing UI code inside Junior Hub would mean a subtree of
+`packages/trace-viewer` plus the Vite toolchain and Playwright sources. That
+makes Junior Hub heavier and turns every Playwright bump into a merge. The
+two-repo split exists to avoid that; keep the UI source in the fork and the
+built output in the vendor directory.
 
 ## If the project grows
 
