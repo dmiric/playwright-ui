@@ -28,7 +28,9 @@ protocol that is not stable across releases.
 |---|---|
 | M0 | Done: the fork builds and the stock UI loads from it |
 | M2 | First slice done against a fixture map: Docs tab, test and step resolution, gap state |
-| M1, M3, M4, M5 | Not started |
+| M3 | In progress: full screen toggle done; pane collapse and review mode remain |
+| M4 | Assets path done: `ui-v1.63.0-jh.1` vendored and served on 8101; the docs map waits for M1 |
+| M1, M5 | Not started |
 
 ## Build
 
@@ -143,7 +145,7 @@ UI tries the `rootDir`-relative key first, then the longest key that is a path
 suffix of the test file. The generator can therefore key by test-directory path
 without the UI needing a `testDir` value it does not receive.
 
-The remaining milestones are in BRIEF.md §5. The recommended way to ship the
-built assets to Junior Hub so a fork still works is in
-[docs/DISTRIBUTION.md](docs/DISTRIBUTION.md). The rebase procedure for a new
-Playwright tag is in [docs/UPSTREAM.md](docs/UPSTREAM.md).
+The remaining milestones are in BRIEF.md §5. The distribution and change loop
+is in [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md), the M4 evidence in
+[docs/M4-VERIFICATION.md](docs/M4-VERIFICATION.md), and the rebase procedure for
+a new Playwright tag in [docs/UPSTREAM.md](docs/UPSTREAM.md).

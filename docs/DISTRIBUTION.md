@@ -1,6 +1,7 @@
 # Getting the forked UI into Junior Hub
 
-Status: **recommendation, not implemented** (28 Nov 2026).
+Status: **implemented in Junior Hub** (28 Nov 2026, commit `ffc5777`). The
+sections below are the contract that was built.
 
 The UI fork is only useful to Junior Hub if a forker can clone Junior Hub,
 install, and run the UI tests without knowing about a second repository or
@@ -182,8 +183,9 @@ snapshot in Junior Hub. Do not edit
 8. Commit the vendor refresh in Junior Hub. The fork commit is referenced by
    the manifest and `SOURCE.md`.
 
-`PW_UI_SOURCE` and `vendor-pw-ui.mjs` are the two additions the current
-recommendation needs; neither exists yet.
+`PW_UI_SOURCE` and `vendor-pw-ui.mjs` are implemented. The packager is
+`scripts/package-trace-viewer.sh` in this fork; the current snapshot is
+`ui-v1.63.0-jh.1`.
 
 ### Versioning
 
