@@ -52,8 +52,10 @@ export const SnapshotTabsView: React.FunctionComponent<{
   setIsInspecting: (isInspecting: boolean) => void,
   highlightedElement: HighlightedElement,
   setHighlightedElement: (element: HighlightedElement) => void,
-  playback: PlaybackState
-}> = ({ action, model, sdkLanguage, testIdAttributeName, isInspecting, setIsInspecting, highlightedElement, setHighlightedElement, playback }) => {
+  playback: PlaybackState,
+  isFullscreen?: boolean,
+  onToggleFullscreen?: () => void,
+}> = ({ action, model, sdkLanguage, testIdAttributeName, isInspecting, setIsInspecting, highlightedElement, setHighlightedElement, playback, isFullscreen, onToggleFullscreen }) => {
   const [snapshotTab, setSnapshotTab] = React.useState<'action'|'before'|'after'>('action');
 
   const [shouldPopulateCanvasFromScreenshot] = useSetting('shouldPopulateCanvasFromScreenshot', false);
@@ -101,6 +103,11 @@ export const SnapshotTabsView: React.FunctionComponent<{
           injectedScript.consoleApi.install();
         });
       }} />
+      {onToggleFullscreen && <ToolbarButton
+        icon={isFullscreen ? 'screen-normal' : 'screen-full'}
+        title={isFullscreen ? 'Exit full screen' : 'Full screen'}
+        testId='fullscreen-toggle'
+        onClick={onToggleFullscreen} />}
     </Toolbar>
     {displayAriaMode && <AriaModeView
       model={model}

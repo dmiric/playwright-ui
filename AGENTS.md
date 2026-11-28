@@ -80,6 +80,9 @@ tab resolves the selected test and its nearest `test.step`, shows the document
 status, and falls back to a gap state that names the spec file. See
 [docs/M2-VERIFICATION.md](docs/M2-VERIFICATION.md).
 
-The next work is the rest of M2 against a generated map, then the collapsible
-panes and review mode (M3). See BRIEF.md §5 for the acceptance criteria. Do not
-start the Junior Hub integration before the UI work is demonstrably working.
+M3 has started: the snapshot toolbar has a full screen toggle that hides the
+test sidebar, timeline and properties pane while keeping the actions list and
+preview. See [docs/M3-FULLSCREEN.md](docs/M3-FULLSCREEN.md). The next work is
+the rest of M2 against a generated map, then per-pane collapse controls and
+review mode. See BRIEF.md §5 for the acceptance criteria. Do not start the
+Junior Hub integration before the UI work is demonstrably working.

@@ -30,9 +30,11 @@ export const TraceView: React.FC<{
   rootDir?: string,
   onOpenExternally?: (location: SourceLocation) => void,
   revealSource?: boolean,
+  isFullscreen?: boolean,
+  onToggleFullscreen?: () => void,
   pathSeparator: string,
   onModelChange?: (model: TraceModel | undefined) => void,
-}> = ({ item, rootDir, onOpenExternally, revealSource, pathSeparator, onModelChange }) => {
+}> = ({ item, rootDir, onOpenExternally, revealSource, isFullscreen, onToggleFullscreen, pathSeparator, onModelChange }) => {
   const [model, setModel] = React.useState<{ model: TraceModel, isLive: boolean } | undefined>(undefined);
   const [counter, setCounter] = React.useState(0);
   const pollTimer = React.useRef<NodeJS.Timeout | null>(null);
@@ -103,6 +105,8 @@ export const TraceView: React.FC<{
     status={item.treeItem?.status}
     defaultAnnotations={item.testCase?.annotations ?? []}
     testCase={item.testCase}
+    isFullscreen={isFullscreen}
+    onToggleFullscreen={onToggleFullscreen}
     onOpenExternally={onOpenExternally}
     revealSource={revealSource}
   />;

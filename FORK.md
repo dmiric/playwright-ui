@@ -97,10 +97,11 @@ merge:
 | `packages/trace-viewer/src/ui/docsTab.tsx` | New: Documentation tab |
 | `packages/trace-viewer/src/ui/docsTab.css` | New: styles |
 | `packages/trace-viewer/src/ui/workbench.tsx` | `testCase` prop and Docs tab; shared with the HTML report, so null-safe without a map |
-| `packages/trace-viewer/src/ui/uiModeTraceView.tsx` | Pass `item.testCase` to the workbench |
+| `packages/trace-viewer/src/ui/uiModeTraceView.tsx` | Pass `item.testCase` and the full screen state to the workbench |
+| `packages/trace-viewer/src/ui/snapshotTab.tsx` | Full screen button beside the new-tab button |
+| `packages/trace-viewer/src/ui/uiModeView.tsx` | Full screen state; hides the test sidebar; collapse and review mode planned |
+| `packages/trace-viewer/src/ui/uiModeView.css` | Full screen sidebar hiding; collapse rules planned |
 | `packages/trace-viewer/src/ui/reviewLayout.ts` | Planned for M3: layout state and `localStorage` persistence |
-| `packages/trace-viewer/src/ui/uiModeView.tsx` | Planned for M3: collapse controls, review mode |
-| `packages/trace-viewer/src/ui/uiModeView.css` | Planned for M3: layout rules |
 | `packages/trace-viewer/src/uiMode.tsx` | Planned: load the map, own review-mode state, set the window title |
 | `packages/trace-viewer/uiMode.html` | Planned: window title / identity |
 | `README.md` | Two-line fork banner so the repository is not mistaken for an official distribution |
@@ -130,8 +131,9 @@ M0 is recorded in [docs/M0-VERIFICATION.md](docs/M0-VERIFICATION.md): exact
 commands, output hashes, the served assets and a screenshot of the stock UI
 loaded from this build. M2's first slice is in
 [docs/M2-VERIFICATION.md](docs/M2-VERIFICATION.md): test-level docs, step-level
-docs and the gap state, all captured from the scratch harness. The harness is
-in `m0/`.
+docs and the gap state, all captured from the scratch harness. The M3 full
+screen toggle is in [docs/M3-FULLSCREEN.md](docs/M3-FULLSCREEN.md). The harness
+is in `m0/`.
 
 One contract detail: map keys are relative to the Playwright test directory
 (`mentor/onboarding.e2e.spec.ts`), while the UI has the absolute test file. The

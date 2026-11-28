@@ -66,6 +66,8 @@ export type WorkbenchProps = {
   revealSource?: boolean;
   testRunMetadata?: MetadataWithCommitInfo;
   testCase?: reporterTypes.TestCase;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 };
 
 export const Workbench: React.FunctionComponent<WorkbenchProps> = props => {
@@ -76,7 +78,7 @@ export const Workbench: React.FunctionComponent<WorkbenchProps> = props => {
 };
 
 const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition: string }> = props => {
-  const { partition, model, showSourcesFirst, rootDir, fallbackLocation, isLive, hideTimeline, status, inert, onOpenExternally, revealSource, testRunMetadata, testCase } = props;
+  const { partition, model, showSourcesFirst, rootDir, fallbackLocation, isLive, hideTimeline, status, inert, onOpenExternally, revealSource, testRunMetadata, testCase, isFullscreen, onToggleFullscreen } = props;
   // Default annotations come from the test model before the test runs, shown for the empty workbench / trace.
   const annotations = model?.annotations ?? props.defaultAnnotations;
 
@@ -379,7 +381,7 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
   const actionsFilterWithCount = selectedNavigatorTab === 'actions' && <ActionsFilterButton counters={model?.actionCounters} hiddenActionsCount={hiddenActionsCount} />;
 
   return <div className='vbox workbench' {...(inert ? { inert: true } : {})}>
-    {!hideTimeline && <Timeline
+    {!hideTimeline && !isFullscreen && <Timeline
       model={model}
       boundaries={boundaries}
       onSelected={onActionSelected}
@@ -390,6 +392,7 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
     />}
     <SplitView
       sidebarSize={250}
+      sidebarHidden={isFullscreen}
       orientation={sidebarLocation === 'bottom' ? 'vertical' : 'horizontal'} settingName='propertiesSidebar'
       main={<SplitView
         sidebarSize={250}
@@ -405,7 +408,9 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
           setIsInspecting={setIsInspecting}
           highlightedElement={highlightedElement}
           setHighlightedElement={elementPicked}
-          playback={playback} />}
+          playback={playback}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={onToggleFullscreen} />}
         sidebar={
           <TabbedPane
             tabs={[actionsTab, metadataTab]}

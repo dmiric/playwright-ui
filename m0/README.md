@@ -42,6 +42,13 @@ PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node screenshot-step-docs.mjs
 PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node screenshot-docs-gap.mjs
 ```
 
+With the UI server running, the full screen check runs a journey, toggles the
+mode both ways, asserts the layout and refreshes its two screenshots:
+
+```bash
+PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node fullscreen-check.mjs
+```
+
 `test-docs.map.json` maps `tests/example.spec.ts` at test level, its
 `reads the heading` step, and deliberately leaves the second test unmapped so
 the gap state is testable.

@@ -123,3 +123,10 @@
   color: var(--vscode-input-foreground);
   background-color: var(--vscode-input-background);
 }
+
+/* Full screen keeps the test list mounted so its selection survives the
+   toggle, but removes it and its resizer from the layout. */
+.ui-mode-fullscreen > .split-view > .split-view-sidebar,
+.ui-mode-fullscreen > .split-view > .split-view-resizer {
+  display: none;
+}

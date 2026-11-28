@@ -126,7 +126,15 @@ export const UIModeView: React.FC<{}> = ({
   const [testingOptionsVisible, setTestingOptionsVisible] = React.useState(false);
   const [revealSource, setRevealSource] = React.useState(false);
   const [traceModel, setTraceModel] = React.useState<TraceModel | undefined>();
+  const [isFullscreen, setIsFullscreen] = React.useState(false);
   const onRevealSource = React.useCallback(() => setRevealSource(true), [setRevealSource]);
+  const toggleFullscreen = React.useCallback(() => {
+    setIsFullscreen(value => {
+      if (!value)
+        setIsShowingOutput(false);
+      return !value;
+    });
+  }, []);
 
   const [singleWorker, setSingleWorker] = useSetting<boolean>('single-worker', false);
   const [updateSnapshots, setUpdateSnapshots] = useSetting<reporterTypes.FullConfig['updateSnapshots']>('updateSnapshots', 'missing');
@@ -444,7 +452,7 @@ export const UIModeView: React.FC<{}> = ({
     });
   }, [closeInstallDialog, testServerConnection]);
 
-  return <div className='vbox ui-mode'>
+  return <div className={clsx('vbox ui-mode', isFullscreen && 'ui-mode-fullscreen')}>
     {!hasBrowsers && <dialog ref={dialogRef}>
       <div className='title'><span className='codicon codicon-lightbulb'></span>Install browsers</div>
       <div className='body'>
@@ -483,6 +491,8 @@ export const UIModeView: React.FC<{}> = ({
             onModelChange={setTraceModel}
             rootDir={testModel?.config?.rootDir}
             revealSource={revealSource}
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={toggleFullscreen}
             onOpenExternally={location => testServerConnection?.openNoReply({ location: { file: location.file, line: location.line, column: location.column } })}
           />
         </div>
