@@ -46,5 +46,8 @@ PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node screenshot-docs-gap.mjs
 `reads the heading` step, and deliberately leaves the second test unmapped so
 the gap state is testable.
 
+`tests/site.journey.spec.ts` drives `../test-site` on port 8123. The config
+starts that server automatically, so the journey suite needs no second shell.
+
 `node_modules/`, `browsers/`, `test-results/` and `playwright-report/` are
 gitignored. Stop the server when the check is done.
