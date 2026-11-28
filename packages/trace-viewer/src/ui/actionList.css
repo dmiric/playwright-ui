@@ -128,3 +128,9 @@
 .action-list-container .tree-view-entry {
   align-items: flex-start;
 }
+
+/* Centre the chevron glyph in the first 28px line, not at its top edge. */
+.action-list-container .tree-view-entry > .codicon {
+  height: 28px;
+  line-height: 28px;
+}
