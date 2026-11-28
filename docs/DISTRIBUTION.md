@@ -1,7 +1,7 @@
 # Getting the forked UI into Junior Hub
 
-Status: **implemented in Junior Hub** (28 Nov 2026, commit `ffc5777`). The
-sections below are the contract that was built.
+Status: **implemented in Junior Hub** (28 Nov 2026, current commit `57537c2`).
+The sections below are the contract that was built.
 
 The UI fork is only useful to Junior Hub if a forker can clone Junior Hub,
 install, and run the UI tests without knowing about a second repository or
@@ -17,7 +17,7 @@ pair can fail at runtime with no useful error.
 Two things therefore have to be pinned together:
 
 1. `@playwright/test` / `playwright-core` in Junior Hub (currently `1.63.0`).
-2. The built UI assets (currently from `dmiric/playwright-ui` at `29ffc9d`).
+2. The built UI assets (currently `ui-v1.63.0-jh.3` from `dmiric/playwright-ui`).
 
 ## Options
 
@@ -65,9 +65,9 @@ apps/site/vendor/playwright-ui/1.63.0/
 ```json
 {
   "playwright": "1.63.0",
-  "ui": "1.63.0-jh.1",
+  "ui": "1.63.0-jh.3",
   "source": "https://github.com/dmiric/playwright-ui",
-  "commit": "29ffc9d",
+  "commit": "15d9437",
   "files": 19
 }
 ```
@@ -147,29 +147,34 @@ snapshot in Junior Hub. Do not edit
 1. Change the UI in the fork.
 2. `./scripts/build-trace-viewer.sh`
 3. Check the layout and full screen mode in the fork's scratch harness (`m0/`).
-4. Run the real Junior Hub suite against that build without committing it:
+4. Package the build and run the real Junior Hub suite against it without
+   committing it:
 
    ```bash
+   cd /home/node/work/playwright-ui
+   ./scripts/package-trace-viewer.sh
+
    cd /home/node/work/juniorhub
-   PW_UI_SOURCE=/home/node/work/playwright-ui/packages/playwright-core/lib/vite/traceViewer \
+   PW_UI_SOURCE=/home/node/work/playwright-ui/dist/playwright-ui/1.63.0 \
      npm run test:e2e:ui
    ```
 
-   `sync-pw-ui.mjs` copies from `PW_UI_SOURCE` for that run instead of the
-   vendor directory. The copy into `node_modules` stays disposable.
+   `sync-pw-ui.mjs` copies from the packaged `PW_UI_SOURCE` for that run instead
+   of the vendor directory. The copy into `node_modules` stays disposable.
 
-5. When the change is good, commit and tag the fork as
-   `ui-v1.63.0-jh.2` (or the next UI build number).
+5. When the change is good, bump `ui-version.txt`, commit and tag the fork.
+   Re-run `./scripts/package-trace-viewer.sh` after the tag so the manifest
+   names the release commit.
 6. Refresh the snapshot in Junior Hub:
 
    ```bash
-   node scripts/vendor-pw-ui.mjs \
-     --source /home/node/work/playwright-ui/packages/playwright-core/lib/vite/traceViewer \
-     --ui 1.63.0-jh.2
+   cd /home/node/work/juniorhub
+   npm run vendor:pw-ui -- \
+     --source /home/node/work/playwright-ui/dist/playwright-ui/1.63.0
    ```
 
-   The script copies `traceViewer/`, writes `manifest.json`, `SHA256SUMS` and
-   `SOURCE.md`, and keeps `LICENSE`/`NOTICE`.
+   The script copies the packaged directory, including `manifest.json`,
+   `SHA256SUMS`, `SOURCE.md`, `LICENSE` and `NOTICE`.
 
 7. `node scripts/sync-pw-ui.mjs --check`, then `npm run test:e2e` and
    `npm run test:e2e:ui`.
@@ -178,7 +183,7 @@ snapshot in Junior Hub. Do not edit
 
 `PW_UI_SOURCE` and `vendor-pw-ui.mjs` are implemented. The packager is
 `scripts/package-trace-viewer.sh` in this fork; the current snapshot is
-`ui-v1.63.0-jh.1`.
+`ui-v1.63.0-jh.3`.
 
 ### Versioning
 
