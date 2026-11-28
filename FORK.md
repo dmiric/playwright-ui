@@ -143,4 +143,6 @@ UI tries the `rootDir`-relative key first, then the longest key that is a path
 suffix of the test file. The generator can therefore key by test-directory path
 without the UI needing a `testDir` value it does not receive.
 
-The remaining milestones are in BRIEF.md §5.
+The remaining milestones are in BRIEF.md §5. The recommended way to ship the
+built assets to Junior Hub so a fork still works is in
+[docs/DISTRIBUTION.md](docs/DISTRIBUTION.md).
