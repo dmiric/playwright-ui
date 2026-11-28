@@ -41,3 +41,6 @@ playwright.env
 /firefox/
 .playwright/
 .npmrc
+
+# Junior Hub fork: local npm cache (the default ~/.npm is not writable here)
+/.npm-cache/

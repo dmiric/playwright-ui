@@ -1,0 +1,77 @@
+# Agents
+
+This repository is the Junior Hub fork of Playwright's test UI. Read
+[BRIEF.md](BRIEF.md) first; it is the specification. [FORK.md](FORK.md) records
+the pinned version, the build output paths and the sync contract with Junior
+Hub.
+
+## What this project owns
+
+- The UI only: `packages/trace-viewer`. The runner, the test server, the
+  WebSocket protocol and `--ui-host` / `--ui-port` stay stock `@playwright/test`.
+- The diff stays small and named. No reformatting, no dependency additions in
+  v1, no changes outside `packages/trace-viewer` except project docs and the
+  build script.
+- The docs panel is a consumer of `test-docs.map.json`. The documentation, the
+  `@docs` comments and the map generator belong to Junior Hub.
+- Apache-2.0. Keep `LICENSE` and `NOTICE`. Do not present the result as
+  Playwright or use its name or logo in product copy.
+
+## Local environment
+
+- Work tree: `/home/node/work/playwright-ui` (persists; `/tmp` does not).
+- Node 24.22.3 and npm 11.19.1, as the brief assumes.
+- The default npm cache at `/home/node/.npm` is not writable from this
+  container. Always install with `npm ci --cache .npm-cache`.
+- Git identity: `dmiric <dmiric@users.noreply.github.com>`.
+- `upstream` is `https://github.com/microsoft/playwright.git` and is read-only
+  for us. There is no writable `origin` yet, so commits stay local until one is
+  configured.
+- Ports: `8102` is the M0 scratch server. `8101` is reserved for Junior Hub's
+  `npm run test:e2e:ui`. A phone URL means the host's Tailscale address,
+  `http://100.104.28.9:8101/`, and only while that server runs. Verify with
+  `curl` before handing a URL over.
+
+## Build and checks
+
+- Install: `npm ci --cache .npm-cache`
+- Build the owned package: `./scripts/build-trace-viewer.sh`
+- Output: `packages/playwright-core/lib/vite/traceViewer/` (19 files, 1.7 MB
+  for `v1.63.0`). The script sets `npm_package_version`, because the Vite config
+  bakes `__APP_VERSION__` into the trace-viewer entry.
+- M0 harness: `m0/` runs stock `@playwright/test@1.63.0` against a scratch
+  `playwright-core`, with the fork build copied over its
+  `lib/vite/traceViewer/`. See `docs/M0-VERIFICATION.md`.
+- Before committing source changes, run `npm run flint` and rebuild. For
+  docs-only changes, rebuild and re-run the M0 check if the docs claim a build
+  fact.
+- Long builds and browser downloads run as background jobs. End the turn rather
+  than holding one stream open.
+- Do not leave the M0 server, `--ui` server or a test port running after a
+  check.
+
+## Branch, commit and push
+
+- Work on `develop`. `main` is the upstream release line; do not commit to it.
+- Commit at the end of every chunk. A turn that changes a file ends with a
+  commit; do not leave work uncommitted.
+- One chunk, one commit. The message says what changed and why. No `wip`, no
+  `misc`, no unrelated bundling.
+- Do not amend commits and do not add agent or tool attribution.
+- Push only after a writable `origin` exists. Never push to `upstream`.
+
+## Writing
+
+Use plain, direct English. Say who does what, in what order, and what it costs.
+Do not use startup slogans, "not X, but Y" contrasts, compressed aphorisms or
+abstract nouns standing in for the thing itself. Every spec opens with an
+`## In plain terms` paragraph; keep tables and detail in the spec rather than in
+long paragraphs.
+
+## Where the work stands
+
+M0 is complete: the fork builds `packages/trace-viewer` and the stock UI loads
+from the output. The next work is the Documentation tab, then the collapsible
+panes and review mode, in that order. See BRIEF.md §5 for the acceptance
+criteria. Do not start the Junior Hub integration before the UI work is
+demonstrably working.
