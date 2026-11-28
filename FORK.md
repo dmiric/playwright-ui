@@ -14,6 +14,7 @@ commit `8c4e934` (`docs/PW-UI-FORK-BRIEF.md` on `develop`).
 | | |
 |---|---|
 | Upstream | `microsoft/playwright` |
+| Fork | `https://github.com/dmiric/playwright-ui` |
 | Tag | `v1.63.0` |
 | Commit | `1b025d7e20a026371cd5f98ba0cdce48892737c8` (`chore: mark v1.63.0`) |
 | Junior Hub runner | `@playwright/test@1.63.0` / `playwright-core@1.63.0` |

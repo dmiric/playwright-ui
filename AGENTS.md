@@ -25,8 +25,8 @@ Hub.
   container. Always install with `npm ci --cache .npm-cache`.
 - Git identity: `dmiric <dmiric@users.noreply.github.com>`.
 - `upstream` is `https://github.com/microsoft/playwright.git` and is read-only
-  for us. There is no writable `origin` yet, so commits stay local until one is
-  configured.
+  for us. `origin` is `https://github.com/dmiric/playwright-ui.git`, a GitHub
+  fork of the same repository.
 - Ports: `8102` is the M0 scratch server. `8101` is reserved for Junior Hub's
   `npm run test:e2e:ui`. A phone URL means the host's Tailscale address,
   `http://100.104.28.9:8101/`, and only while that server runs. Verify with
@@ -58,7 +58,7 @@ Hub.
 - One chunk, one commit. The message says what changed and why. No `wip`, no
   `misc`, no unrelated bundling.
 - Do not amend commits and do not add agent or tool attribution.
-- Push only after a writable `origin` exists. Never push to `upstream`.
+- Push `develop` to `origin` at the end of a chunk. Never push to `upstream`.
 
 ## Writing
 
