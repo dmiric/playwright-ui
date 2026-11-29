@@ -9,14 +9,14 @@ not changed here. Apply the update below in a Junior Hub session.
 
 | | |
 |---|---|
-| UI tag | `ui-v1.63.0-jh.7` |
-| UI commit | `d84bbf5` |
+| UI tag | `ui-v1.63.0-jh.8` |
+| UI commit | `c178899` |
 | Playwright | `1.63.0` |
 | Artifact | `dist/playwright-ui/1.63.0/` |
 | Current Junior Hub vendor | `1.63.0-jh.5` (check `apps/site/vendor/playwright-ui/1.63.0/manifest.json`) |
 
-jh.7 includes the second-click action tree, the setup-API filter and the
-copy/download button on image attachments.
+jh.8 includes the second-click action tree, the setup-API filter, and copy/download
+buttons on attachments and on action rows with image attachments.
 
 ## Update steps
 
@@ -44,7 +44,7 @@ If the artifact directory is missing, rebuild it in the UI fork:
 ```bash
 cd /home/node/work/playwright-ui
 git fetch --tags
-git checkout ui-v1.63.0-jh.7
+git checkout ui-v1.63.0-jh.8
 ./scripts/package-trace-viewer.sh
 ```
 
@@ -55,7 +55,7 @@ Commit only the vendor change:
 ```bash
 cd /home/node/work/juniorhub
 git add apps/site/vendor/playwright-ui/1.63.0
-git commit -m "chore(ui): update vendored Playwright UI to jh.7"
+git commit -m "chore(ui): update vendored Playwright UI to jh.8"
 git push origin develop
 ```
 

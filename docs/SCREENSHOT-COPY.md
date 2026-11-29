@@ -1,17 +1,21 @@
 # Copying screenshots from a trace
 
-Date: 29 Nov 2026. Status: **implemented in UI build 1.63.0-jh.7**.
+Date: 29 Nov 2026. Status: **implemented in UI build 1.63.0-jh.8**.
 
-Image attachments now have a copy button in the Attachments tab. On a secure
-origin (`http://localhost:8101` or HTTPS) it writes the PNG to the clipboard. On
-an insecure origin, or when the browser refuses clipboard writes, it downloads
-`<attachment-name>.png` instead and says `Downloaded`.
+Image attachments have a copy button in the Attachments tab. Actions that
+carry an image attachment also show the copy icon in the Actions list, replacing
+the paperclip for those rows. Actions with only non-image attachments keep the
+paperclip. On a secure origin (`http://localhost:8101` or HTTPS) the button
+writes the PNG to the clipboard. On an insecure origin, or when the browser
+refuses clipboard writes, it downloads `<attachment-name>.png` instead.
 
 The attachment response has no MIME type, so the bytes are wrapped in an
 explicit `image/png` Blob before constructing the `ClipboardItem`. Without that,
 Chrome rejects the write with "Failed to read or decode ClipboardItemData".
 
 ![Copy button on a full-page screenshot](../m0/screenshot-copy-screenshot.png)
+
+![Copy icon in the Actions row](../m0/screenshot-action-copy.png)
 
 ## Capturing a full page
 
