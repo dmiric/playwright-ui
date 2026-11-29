@@ -172,14 +172,17 @@ const ScreenshotAttachment: React.FunctionComponent<{
       const response = await fetch(url);
       if (!response.ok)
         throw new Error(`HTTP ${response.status}`);
-      const blob = await response.blob();
-      await navigator.clipboard.write([new ClipboardItem({ [blob.type || 'image/png']: blob })]);
+      // The attachment response omits a content type, so type the bytes before
+      // constructing the ClipboardItem.
+      const type = attachment.contentType.startsWith('image/') ? attachment.contentType : 'image/png';
+      const blob = new Blob([await response.blob()], { type });
+      await navigator.clipboard.write([new ClipboardItem({ [type]: blob })]);
       setStatus('Copied');
     } catch {
       download();
       setStatus('Downloaded');
     }
-  }, [url, download]);
+  }, [url, download, attachment.contentType]);
 
   return <div className='attachment-item'>
     <div><img draggable='false' src={url} /></div>
