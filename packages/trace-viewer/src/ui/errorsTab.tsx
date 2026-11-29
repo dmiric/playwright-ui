@@ -22,7 +22,7 @@ import { renderAction } from './actionList';
 import type { Language } from '@isomorphic/locatorGenerators';
 import { CopyToClipboardTextButton } from './copyToClipboard';
 import { useAsyncMemo } from '@web/uiUtils';
-import { attachmentURL } from './attachmentsTab';
+import { attachmentURL } from './attachmentUtils';
 import { MetadataWithCommitInfo } from '@testIsomorphic/types';
 import { useTraceModel } from './traceModelContext';
 

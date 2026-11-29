@@ -25,6 +25,7 @@ import { linkifyText } from '@web/renderUtils';
 import { clsx, useFlash } from '@web/uiUtils';
 import { useTraceModel } from './traceModelContext';
 import { ToolbarButton } from '@web/components/toolbarButton';
+import { attachmentURL, copyImageAttachment, downloadURL } from './attachmentUtils';
 
 import type { Attachment, TraceModel } from '@isomorphic/trace/traceModel';
 
@@ -155,34 +156,10 @@ const ScreenshotAttachment: React.FunctionComponent<{
   const url = attachmentURL(model, attachment);
   const [status, setStatus] = React.useState<string>();
 
-  const download = React.useCallback(() => {
-    const link = document.createElement('a');
-    link.href = downloadURL(model, attachment);
-    link.download = attachment.name;
-    link.click();
-  }, [model, attachment]);
-
   const copy = React.useCallback(async () => {
-    if (!window.isSecureContext || !navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
-      download();
-      setStatus('Downloaded');
-      return;
-    }
-    try {
-      const response = await fetch(url);
-      if (!response.ok)
-        throw new Error(`HTTP ${response.status}`);
-      // The attachment response omits a content type, so type the bytes before
-      // constructing the ClipboardItem.
-      const type = attachment.contentType.startsWith('image/') ? attachment.contentType : 'image/png';
-      const blob = new Blob([await response.blob()], { type });
-      await navigator.clipboard.write([new ClipboardItem({ [type]: blob })]);
-      setStatus('Copied');
-    } catch {
-      download();
-      setStatus('Downloaded');
-    }
-  }, [url, download, attachment.contentType]);
+    const result = await copyImageAttachment(model, attachment);
+    setStatus(result === 'copied' ? 'Copied' : 'Downloaded');
+  }, [model, attachment]);
 
   return <div className='attachment-item'>
     <div><img draggable='false' src={url} /></div>
@@ -193,19 +170,6 @@ const ScreenshotAttachment: React.FunctionComponent<{
     </div>
   </div>;
 };
-
-export function attachmentURL(model: TraceModel | undefined, attachment: Attachment) {
-  if (model && attachment.file)
-    return model.createRelativeUrl(`file/${attachment.file}`) ;
-  return `file?path=${encodeURIComponent(attachment.path!)}`;
-}
-
-function downloadURL(model: TraceModel | undefined, attachment: Attachment) {
-  let suffix = attachment.contentType ? `&dn=${encodeURIComponent(attachment.name)}` : '';
-  if (attachment.contentType)
-    suffix += `&dct=${encodeURIComponent(attachment.contentType)}`;
-  return attachmentURL(model, attachment) + suffix;
-}
 
 function attachmentKey(attachment: Attachment, index: number) {
   return index + '-' + (attachment.file ? `file-` + attachment.file : `path-` + attachment.path);

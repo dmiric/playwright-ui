@@ -26,6 +26,7 @@ import { TreeView } from '@web/components/treeView';
 import type { ActionTreeItem, TraceModel } from '@isomorphic/trace/traceModel';
 import type { ActionEntry } from '@isomorphic/trace/entries';
 import { useTraceModel } from './traceModelContext';
+import { copyImageAttachment, imageAttachment } from './attachmentUtils';
 import type { Boundaries } from './geometry';
 import { ToolbarButton } from '@web/components/toolbarButton';
 import { testStatusIcon } from './testUtils';
@@ -159,11 +160,14 @@ export const renderAction = (
   else if (!isLive)
     time = '-';
   const { elements, title, subtitle } = renderTitleForCall(action, sdkLanguage);
+  const copyableImage = imageAttachment(action.attachments);
   return <div className='action-title vbox'>
     <div className='hbox'>
       <span className='action-title-method' title={title}>{elements}</span>
       {(showDuration || showBadges || showAttachments || isSkipped) && <div className='spacer'></div>}
-      {showAttachments && <ToolbarButton icon='attach' title='Open Attachment' onClick={() => revealActionAttachment?.()} />}
+      {showAttachments && (copyableImage ?
+        <ToolbarButton icon='copy' title='Copy screenshot' testId='copy-action-screenshot' onClick={() => void copyImageAttachment(model, copyableImage)} /> :
+        <ToolbarButton icon='attach' title='Open Attachment' onClick={() => revealActionAttachment?.()} />)}
       {showDuration && !isSkipped && <div className='action-duration'>{time || <span className='codicon codicon-loading'></span>}</div>}
       {isSkipped && <span className={clsx('action-skipped', 'codicon', testStatusIcon('skipped'))} title='skipped'></span>}
       {showBadges && !!badgeLabel && <ToolbarButton
