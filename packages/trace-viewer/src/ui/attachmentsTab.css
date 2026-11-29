@@ -63,3 +63,14 @@ a.codicon-cloud-download:hover{
   from { background: var(--vscode-peekViewEditor-matchHighlightBackground); }
   to   { background: transparent; }
 }
+
+.attachment-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.attachment-status {
+  color: var(--vscode-descriptionForeground);
+  font-size: 12px;
+}

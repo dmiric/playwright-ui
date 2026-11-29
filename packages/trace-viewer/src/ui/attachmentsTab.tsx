@@ -24,6 +24,7 @@ import { Expandable } from '@web/components/expandable';
 import { linkifyText } from '@web/renderUtils';
 import { clsx, useFlash } from '@web/uiUtils';
 import { useTraceModel } from './traceModelContext';
+import { ToolbarButton } from '@web/components/toolbarButton';
 
 import type { Attachment, TraceModel } from '@isomorphic/trace/traceModel';
 
@@ -134,13 +135,7 @@ export const AttachmentsTab: React.FunctionComponent<{
       </>;
     })}
     {screenshots.size ? <div className='attachments-section'>Screenshots</div> : undefined}
-    {[...screenshots.values()].map((a, i) => {
-      const url = attachmentURL(model, a);
-      return <div className='attachment-item' key={`screenshot-${i}`}>
-        <div><img draggable='false' src={url} /></div>
-        <div><a target='_blank' href={url} rel='noreferrer'>{a.name}</a></div>
-      </div>;
-    })}
+    {[...screenshots.values()].map((a, i) => <ScreenshotAttachment key={`screenshot-${i}`} model={model} attachment={a} />)}
     {attachments.size ? <div className='attachments-section'>Attachments</div> : undefined}
     {[...attachments.values()].map((a, i) => {
       return <div className='attachment-item' key={attachmentKey(a, i)}>
@@ -150,6 +145,49 @@ export const AttachmentsTab: React.FunctionComponent<{
         />
       </div>;
     })}
+  </div>;
+};
+
+const ScreenshotAttachment: React.FunctionComponent<{
+  model: TraceModel | undefined;
+  attachment: Attachment;
+}> = ({ model, attachment }) => {
+  const url = attachmentURL(model, attachment);
+  const [status, setStatus] = React.useState<string>();
+
+  const download = React.useCallback(() => {
+    const link = document.createElement('a');
+    link.href = downloadURL(model, attachment);
+    link.download = attachment.name;
+    link.click();
+  }, [model, attachment]);
+
+  const copy = React.useCallback(async () => {
+    if (!window.isSecureContext || !navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
+      download();
+      setStatus('Downloaded');
+      return;
+    }
+    try {
+      const response = await fetch(url);
+      if (!response.ok)
+        throw new Error(`HTTP ${response.status}`);
+      const blob = await response.blob();
+      await navigator.clipboard.write([new ClipboardItem({ [blob.type || 'image/png']: blob })]);
+      setStatus('Copied');
+    } catch {
+      download();
+      setStatus('Downloaded');
+    }
+  }, [url, download]);
+
+  return <div className='attachment-item'>
+    <div><img draggable='false' src={url} /></div>
+    <div className='attachment-actions'>
+      <a target='_blank' href={url} rel='noreferrer'>{attachment.name}</a>
+      <ToolbarButton icon='copy' title='Copy screenshot' testId='copy-screenshot' onClick={() => void copy()} />
+      {status && <span className='attachment-status'>{status}</span>}
+    </div>
   </div>;
 };
 
