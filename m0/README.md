@@ -48,5 +48,8 @@ PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node fullscreen-check.mjs
 `tests/site.journey.spec.ts` drives `../test-site` on port 8123. The config
 starts that server automatically, so the journey suite needs no second shell.
 
+`tests/attachment.spec.ts` attaches a full-page screenshot to a test step. Open
+it in UI mode, select it, and use the copy button under **Attachments**.
+
 `node_modules/`, `browsers/`, `test-results/` and `playwright-report/` are
 gitignored. Stop the server when the check is done.

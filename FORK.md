@@ -2,8 +2,8 @@
 
 A fork of [Playwright](https://github.com/microsoft/playwright) that owns the
 test UI in `packages/trace-viewer`. Junior Hub adds a full screen mode, layout
-changes, an Actions filter for setup API calls, and single-open action branches,
-then copies the built UI over
+changes, an Actions filter for setup API calls, single-open action branches and
+a screenshot copy button, then copies the built UI over
 the stock `playwright-core` assets. The runner, the test server and the
 WebSocket protocol stay stock. The Documentation tab from the original brief
 was dropped by decision on 28 Nov 2026.
@@ -30,7 +30,7 @@ protocol that is not stable across releases.
 |---|---|
 | M0 | Done: the fork builds and the stock UI loads from it |
 | M3 | In progress: full screen toggle done; pane collapse and review mode remain |
-| M4 | Assets path done: `ui-v1.63.0-jh.5` vendored and served on 8101 |
+| M4 | Assets path done; `ui-v1.63.0-jh.7` is ready for the Junior Hub handoff |
 | M1, M2, M5 | Dropped: the Documentation tab is not part of the UI |
 
 ## Build
@@ -103,6 +103,8 @@ merge:
 | `packages/trace-viewer/src/ui/snapshotTab.css` | Full screen frame padding and shadow |
 | `packages/trace-viewer/src/ui/actionList.tsx` | Enables second-click toggling and one open action branch |
 | `packages/trace-viewer/src/ui/actionList.css` | Action titles and subtitles wrap; chevron and duration stay on the first line |
+| `packages/trace-viewer/src/ui/attachmentsTab.tsx` | Copy/download button on image attachments |
+| `packages/trace-viewer/src/ui/attachmentsTab.css` | Attachment action/status layout |
 | `packages/trace-viewer/src/ui/uiModeView.tsx` | Full screen state; hides the test sidebar; collapse and review mode planned |
 | `packages/trace-viewer/src/ui/uiModeView.css` | Full screen sidebar hiding; collapse rules planned |
 | `packages/trace-viewer/src/ui/reviewLayout.ts` | Planned for M3: layout state and `localStorage` persistence |
@@ -134,10 +136,11 @@ find before editing the UI.
 M0 is recorded in [docs/M0-VERIFICATION.md](docs/M0-VERIFICATION.md): exact
 commands, output hashes, the served assets and a screenshot of the stock UI
 loaded from this build. The M3 full screen toggle is in
-[docs/M3-FULLSCREEN.md](docs/M3-FULLSCREEN.md), and the Actions-tree rules are in
-[docs/ACTION-TREE.md](docs/ACTION-TREE.md). The harness is in `m0/`.
+[docs/M3-FULLSCREEN.md](docs/M3-FULLSCREEN.md), the Actions-tree rules in
+[docs/ACTION-TREE.md](docs/ACTION-TREE.md), and screenshot copying in
+[docs/SCREENSHOT-COPY.md](docs/SCREENSHOT-COPY.md). The harness is in `m0/`.
 
 The remaining milestones are in BRIEF.md §5. The distribution and change loop
-is in [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md), the M4 evidence in
-[docs/M4-VERIFICATION.md](docs/M4-VERIFICATION.md), and the rebase procedure for
-a new Playwright tag in [docs/UPSTREAM.md](docs/UPSTREAM.md).
+is in [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md), and the rebase procedure for
+a new Playwright tag in [docs/UPSTREAM.md](docs/UPSTREAM.md). The next Junior Hub
+update is in [docs/JUNIOR-HUB-HANDOFF.md](docs/JUNIOR-HUB-HANDOFF.md).

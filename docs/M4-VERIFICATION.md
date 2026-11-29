@@ -2,6 +2,10 @@
 
 Date: 28 Nov 2026. Status: **passed for the assets path**.
 
+> The M4 checks below record the first vendored build. The current UI release
+> is `ui-v1.63.0-jh.7`; its handoff is in
+> [JUNIOR-HUB-HANDOFF.md](JUNIOR-HUB-HANDOFF.md).
+
 Acceptance from BRIEF.md §5: `npm run test:e2e:ui` serves the forked UI on
 8101, from the tailnet it returns 200, and stock `test:e2e` is untouched.
 

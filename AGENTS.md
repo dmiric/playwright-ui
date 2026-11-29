@@ -5,6 +5,17 @@ This repository is the Junior Hub fork of Playwright's test UI. Read
 the pinned version, the build output paths and the sync contract with Junior
 Hub.
 
+## Session boundary
+
+This repository is the UI fork. A UI session only edits, builds, packages,
+tags and pushes here; it does not edit `/home/node/work/juniorhub`. Finish every
+chunk with a GitHub push and a handoff in
+[docs/JUNIOR-HUB-HANDOFF.md](docs/JUNIOR-HUB-HANDOFF.md) naming the new tag,
+artifact path and the exact commands the Junior Hub session runs.
+
+Use the demo site in `test-site/` with the `m0/` harness to prove UI changes.
+If the case is not covered, add a demo test rather than changing the app repo.
+
 ## What this project owns
 
 - The UI only: `packages/trace-viewer`, plus opt-in props on the shared
@@ -78,12 +89,12 @@ from the output. M3 has started: the snapshot toolbar has a full screen toggle t
 test sidebar, timeline and properties pane while keeping the actions list and
 preview. See [docs/M3-FULLSCREEN.md](docs/M3-FULLSCREEN.md).
 
-M4's assets path is complete: `ui-v1.63.0-jh.5` is vendored in Junior Hub,
-synced by `pretest:e2e:ui`, checked in CI, and served on 8101. See
-[docs/M4-VERIFICATION.md](docs/M4-VERIFICATION.md). The Documentation tab was
-dropped. UI mode hides setup API calls by default, and the Actions tree toggles
-on a second click with only one branch open. See
-[docs/ACTION-TREE.md](docs/ACTION-TREE.md).
+The latest UI build is `ui-v1.63.0-jh.7`: setup API calls are hidden by
+default, the Actions tree toggles on a second click with one open branch, and
+image attachments have a copy/download button. See
+[docs/ACTION-TREE.md](docs/ACTION-TREE.md) and
+[docs/SCREENSHOT-COPY.md](docs/SCREENSHOT-COPY.md). Junior Hub is updated by
+its own session from [docs/JUNIOR-HUB-HANDOFF.md](docs/JUNIOR-HUB-HANDOFF.md).
 
 The next work is per-pane collapse controls and review mode. See BRIEF.md §5
 for the acceptance criteria.
