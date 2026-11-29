@@ -128,6 +128,8 @@ export const ActionList: React.FC<ActionListProps> = ({
       render={render}
       autoExpandDepth={actionFilterText?.trim() ? 5 : 0}
       revealSelectedKey={showAllCounter}
+      toggleExpandedOnSecondClick={true}
+      singleExpandedItem={true}
     />
   </div>;
 };

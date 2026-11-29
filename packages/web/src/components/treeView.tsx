@@ -46,6 +46,8 @@ export type TreeViewProps<T> = {
   setTreeState: (treeState: TreeState) => void,
   autoExpandDepth?: number,
   revealSelectedKey?: number,
+  toggleExpandedOnSecondClick?: boolean,
+  singleExpandedItem?: boolean,
 };
 
 const scrollPositions = new Map<string, number>();
@@ -68,6 +70,8 @@ export function TreeView<T extends TreeItem>({
   dataTestId,
   autoExpandDepth,
   revealSelectedKey,
+  toggleExpandedOnSecondClick,
+  singleExpandedItem,
 }: TreeViewProps<T>) {
   const treeItems = React.useMemo(() => {
     return indexTree<T>(rootItem, selectedItem, treeState.expandedItems, autoExpandDepth || 0, isVisible);
@@ -106,6 +110,8 @@ export function TreeView<T extends TreeItem>({
 
   const toggleExpanded = React.useCallback((item: T) => {
     const { expanded } = treeItems.get(item)!;
+    if (expanded === undefined)
+      return;
     if (expanded) {
       // Move nested selection up.
       for (let i: TreeItem | undefined = selectedItem; i; i = i.parent) {
@@ -116,10 +122,20 @@ export function TreeView<T extends TreeItem>({
       }
       treeState.expandedItems.set(item.id, false);
     } else {
+      if (singleExpandedItem) {
+        // Keep only the path to this item expanded.
+        const keepExpanded = new Set<string>();
+        for (let i: TreeItem | undefined = item; i; i = i.parent)
+          keepExpanded.add(i.id);
+        for (const [id, value] of treeState.expandedItems) {
+          if (value && !keepExpanded.has(id))
+            treeState.expandedItems.set(id, false);
+        }
+      }
       treeState.expandedItems.set(item.id, true);
     }
     setTreeState({ ...treeState });
-  }, [treeItems, selectedItem, onSelected, treeState, setTreeState]);
+  }, [treeItems, selectedItem, onSelected, treeState, setTreeState, singleExpandedItem]);
 
   const toggleSubtree = React.useCallback((item: T) => {
     const { expanded } = treeItems.get(item)!;
@@ -211,6 +227,7 @@ export function TreeView<T extends TreeItem>({
           toggleExpanded={toggleExpanded}
           toggleSubtree={toggleSubtree}
           highlightedItem={highlightedItem}
+          toggleExpandedOnSecondClick={toggleExpandedOnSecondClick}
           setHighlightedItem={setHighlightedItem}
           render={render}
           icon={icon}
@@ -234,6 +251,7 @@ type TreeItemHeaderProps<T> = {
   render: (item: T) => React.ReactNode,
   title?: (item: T) => string,
   icon?: (item: T) => string | undefined,
+  toggleExpandedOnSecondClick?: boolean,
 };
 
 export function TreeItemHeader<T extends TreeItem>({
@@ -249,7 +267,8 @@ export function TreeItemHeader<T extends TreeItem>({
   toggleSubtree,
   render,
   title,
-  icon }: TreeItemHeaderProps<T>) {
+  icon,
+  toggleExpandedOnSecondClick }: TreeItemHeaderProps<T>) {
   const groupId = React.useId();
   const itemRef = React.useRef(null);
 
@@ -277,7 +296,13 @@ export function TreeItemHeader<T extends TreeItem>({
           selectedItem === item && 'selected',
           highlightedItem === item && 'highlighted',
           isError?.(item) && 'error')}
-      onClick={() => onSelected?.(item)}
+      onClick={event => {
+        if (toggleExpandedOnSecondClick && selectedItem === item && event.detail === 1) {
+          toggleExpanded(item);
+          return;
+        }
+        onSelected?.(item);
+      }}
       onMouseEnter={() => setHighlightedItem(item)}
       onMouseLeave={() => setHighlightedItem(undefined)}
     >
@@ -316,6 +341,7 @@ export function TreeItemHeader<T extends TreeItem>({
           toggleExpanded={toggleExpanded}
           toggleSubtree={toggleSubtree}
           highlightedItem={highlightedItem}
+          toggleExpandedOnSecondClick={toggleExpandedOnSecondClick}
           setHighlightedItem={setHighlightedItem}
           render={render}
           title={title}
