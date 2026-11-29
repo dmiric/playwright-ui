@@ -7,11 +7,12 @@ Hub.
 
 ## What this project owns
 
-- The UI only: `packages/trace-viewer`. The runner, the test server, the
+- The UI only: `packages/trace-viewer`, plus opt-in props on the shared
+  `packages/web/src/components/treeView.tsx`. The runner, the test server, the
   WebSocket protocol and `--ui-host` / `--ui-port` stay stock `@playwright/test`.
 - The diff stays small and named. No reformatting, no dependency additions in
-  v1, no changes outside `packages/trace-viewer` except project docs and the
-  build script.
+  v1, no changes outside `packages/trace-viewer` and the opt-in `packages/web`
+  tree props except project docs and the build script.
 - Apache-2.0. Keep `LICENSE` and `NOTICE`. Do not present the result as
   Playwright or use its name or logo in product copy.
 
@@ -77,11 +78,12 @@ from the output. M3 has started: the snapshot toolbar has a full screen toggle t
 test sidebar, timeline and properties pane while keeping the actions list and
 preview. See [docs/M3-FULLSCREEN.md](docs/M3-FULLSCREEN.md).
 
-M4's assets path is complete: `ui-v1.63.0-jh.4` is vendored in Junior Hub,
+M4's assets path is complete: `ui-v1.63.0-jh.5` is vendored in Junior Hub,
 synced by `pretest:e2e:ui`, checked in CI, and served on 8101. See
 [docs/M4-VERIFICATION.md](docs/M4-VERIFICATION.md). The Documentation tab was
-dropped. UI mode hides setup API calls from the Actions list by default; the
-filter button restores them.
+dropped. UI mode hides setup API calls by default, and the Actions tree toggles
+on a second click with only one branch open. See
+[docs/ACTION-TREE.md](docs/ACTION-TREE.md).
 
 The next work is per-pane collapse controls and review mode. See BRIEF.md §5
 for the acceptance criteria.
