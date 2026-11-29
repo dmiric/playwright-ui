@@ -17,6 +17,27 @@ Chrome rejects the write with "Failed to read or decode ClipboardItemData".
 
 ![Copy icon in the Actions row](../m0/screenshot-action-copy.png)
 
+## Full page versus step screenshots
+
+The journey helpers attach two different images:
+
+- `screenshot`: a viewport image, 1280×720, captured after a step with
+  `page.screenshot()`.
+- `full-page`: the whole page, captured with
+  `page.screenshot({ fullPage: true })`.
+
+The action-row copy button copies the first image on that action. On a step that
+has only the viewport `screenshot`, it copies the partial image. The whole-page
+`full-page` image is on the final **Captures the final page** step, and the
+Attachments tab lists both.
+
+To make every step copy a whole page, change `attachScreenshot` in Junior Hub's
+`apps/site/tests/e2e/attachments.ts` to use `fullPage: true`:
+
+```ts
+body: await page.screenshot({ fullPage: true }),
+```
+
 ## Capturing a full page
 
 Attach the screenshot to a **test step**, not to the test:

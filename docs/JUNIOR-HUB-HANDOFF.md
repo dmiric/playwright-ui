@@ -61,6 +61,21 @@ git push origin develop
 
 ## Full-page screenshots
 
+The per-step `attachScreenshot` helper currently uses `page.screenshot()`, which
+is a 1280×720 viewport image. The final `attachFullPage` helper produces the
+whole page. If every action's copy button should give a whole page, change
+`apps/site/tests/e2e/attachments.ts`:
+
+```diff
+-    body: await page.screenshot(),
++    body: await page.screenshot({ fullPage: true }),
+```
+
+`attachScreenshot` keeps the attachment name `screenshot`, so this changes the
+image content without changing the existing trace layout. The final
+`attachFullPage` step can stay.
+
+
 The copy button works on any image attachment. For a full-page image, attach it
 inside a test step:
 
