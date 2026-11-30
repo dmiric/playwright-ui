@@ -58,7 +58,8 @@ PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node ../scripts/save-ui-run.mjs \
   --grep "a first-time visitor"
 ```
 
-Then reload UI mode. The matching test shows its saved status and trace.
+Then reload UI mode. The matching test and its status appear before live test
+discovery finishes; the full live tree follows.
 
 `node_modules/`, `browsers/`, `test-results/` and `playwright-report/` are
 gitignored. Stop the server when the check is done.

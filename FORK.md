@@ -30,7 +30,7 @@ protocol that is not stable across releases.
 |---|---|
 | M0 | Done: the fork builds and the stock UI loads from it |
 | M3 | In progress: full screen toggle done; pane collapse and review mode remain |
-| M4 | Assets path done; `ui-v1.63.0-jh.9` is ready for the Junior Hub handoff |
+| M4 | Assets path done; `ui-v1.63.0-jh.10` is ready for the Junior Hub handoff |
 | M1, M2, M5 | Dropped: the Documentation tab is not part of the UI |
 
 ## Build
@@ -106,7 +106,7 @@ merge:
 | `packages/trace-viewer/src/ui/attachmentsTab.tsx` | Copy/download button on image attachments |
 | `packages/trace-viewer/src/ui/attachmentsTab.css` | Attachment action/status layout |
 | `packages/trace-viewer/src/ui/attachmentUtils.ts` | Shared attachment URLs, image selection and clipboard/download helper |
-| `packages/trace-viewer/src/ui/savedRun.ts` | Replays a saved tagged run into UI mode |
+| `packages/trace-viewer/src/ui/savedRun.ts` | Replays a saved tagged tree and results into UI mode |
 | `scripts/save-ui-run.mjs` | Runs tagged tests, saves the report and installs the preload file |
 | `packages/trace-viewer/src/ui/uiModeView.tsx` | Full screen state; hides the test sidebar; collapse and review mode planned |
 | `packages/trace-viewer/src/ui/uiModeView.css` | Full screen sidebar hiding; collapse rules planned |

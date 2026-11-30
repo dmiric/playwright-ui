@@ -1,6 +1,6 @@
 # Saved runs in UI mode
 
-Date: 30 Nov 2026. Status: **implemented in UI build 1.63.0-jh.9**.
+Date: 30 Nov 2026. Status: **implemented in UI build 1.63.0-jh.10**.
 
 ## In plain terms
 
@@ -8,10 +8,10 @@ UI mode normally starts with every test unrun. A saved run lets a tagged test
 run happen first, then lets UI mode open with those results and traces already
 visible. Other tests in the tree stay unrun.
 
-The saved format is a JSONL file of the same report events the UI test server
-sends. It is produced from Playwright's blob report, and the trace resources are
-kept next to it. UI mode replays only the result events for tests that still
-exist in the live tree.
+The saved format is two JSONL files made from the same blob report: a test tree
+snapshot and the result events. The trace resources are kept next to them. UI
+mode renders the saved tree and its results first, then refreshes with the live
+test list in the background.
 
 ![Saved run loaded in UI mode](../m0/screenshot-saved-run.png)
 
@@ -29,8 +29,9 @@ The command:
 1. runs `playwright test --reporter=blob --trace=on` with the arguments you pass;
 2. unpacks the blob report into `ui-saved-run/` under the current directory;
 3. rewrites attachment paths to that directory;
-4. copies `report.jsonl` to the installed
-   `playwright-core/lib/vite/traceViewer/ui-saved-run.jsonl`.
+4. writes `tree.jsonl` with `onConfigure`/`onProject`/`onBegin`;
+5. copies `report.jsonl` and `tree.jsonl` to the installed trace viewer as
+   `ui-saved-run.jsonl` and `ui-saved-tree.jsonl`.
 
 Only tests matching `--grep` are saved. Pass a regex for several tags:
 
@@ -48,16 +49,21 @@ test list has loaded; the matching tests show their status and duration, and
 selecting one loads its saved trace.
 
 The UI asset sync (`npm run pretest:e2e:ui`) deletes and replaces the installed
-trace viewer directory, including `ui-saved-run.jsonl`. Preserve it in the sync
+trace viewer directory, including both preload files. Preserve them in the sync
 before starting UI mode:
 
 ```js
-const savedRun = path.join(target, 'ui-saved-run.jsonl');
-const saved = fs.existsSync(savedRun) ? fs.readFileSync(savedRun) : undefined;
+const preloadFiles = ['ui-saved-run.jsonl', 'ui-saved-tree.jsonl'];
+const saved = new Map(preloadFiles.map(name => {
+  const file = path.join(target, name);
+  return [name, fs.existsSync(file) ? fs.readFileSync(file) : undefined];
+}));
 fs.rmSync(target, { recursive: true, force: true });
 fs.cpSync(path.join(sourceDir, 'traceViewer'), target, { recursive: true });
-if (saved)
-  fs.writeFileSync(savedRun, saved);
+for (const [name, content] of saved) {
+  if (content)
+    fs.writeFileSync(path.join(target, name), content);
+}
 ```
 
 With that preservation, run the save command first and then
@@ -69,6 +75,7 @@ without that script and run the save again before opening the page.
 ```text
 ui-saved-run/
   report.jsonl
+  tree.jsonl
   resources/*.zip
 ```
 
