@@ -59,7 +59,8 @@ PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node ../scripts/save-ui-run.mjs \
 ```
 
 Then reload UI mode. The matching test and its status appear before live test
-discovery finishes; the full live tree follows.
+discovery finishes; the full live tree follows. The tree groups by role tags by
+default; clear **Group by tags** in Testing Options for the file layout.
 
 `node_modules/`, `browsers/`, `test-results/` and `playwright-report/` are
 gitignored. Stop the server when the check is done.
