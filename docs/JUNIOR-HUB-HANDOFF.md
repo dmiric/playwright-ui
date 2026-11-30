@@ -9,14 +9,14 @@ not changed here. Apply the update below in a Junior Hub session.
 
 | | |
 |---|---|
-| UI tag | `ui-v1.63.0-jh.8` |
-| UI commit | `c178899` |
+| UI tag | `ui-v1.63.0-jh.9` |
+| UI commit | `f22c29f` |
 | Playwright | `1.63.0` |
 | Artifact | `dist/playwright-ui/1.63.0/` |
 | Current Junior Hub vendor | `1.63.0-jh.5` (check `apps/site/vendor/playwright-ui/1.63.0/manifest.json`) |
 
-jh.8 includes the second-click action tree, the setup-API filter, and copy/download
-buttons on attachments and on action rows with image attachments.
+jh.9 includes the action-row copy button and saved-run preloading for tagged
+tests. See [SAVED-RUN.md](SAVED-RUN.md).
 
 ## Update steps
 
@@ -44,7 +44,7 @@ If the artifact directory is missing, rebuild it in the UI fork:
 ```bash
 cd /home/node/work/playwright-ui
 git fetch --tags
-git checkout ui-v1.63.0-jh.8
+git checkout ui-v1.63.0-jh.9
 ./scripts/package-trace-viewer.sh
 ```
 
@@ -55,9 +55,48 @@ Commit only the vendor change:
 ```bash
 cd /home/node/work/juniorhub
 git add apps/site/vendor/playwright-ui/1.63.0
-git commit -m "chore(ui): update vendored Playwright UI to jh.8"
+git commit -m "chore(ui): update vendored Playwright UI to jh.9"
 git push origin develop
 ```
+
+## Saved runs
+
+The saved-run command runs the tagged tests and writes both the report and the
+resources:
+
+```bash
+cd /home/node/work/juniorhub/apps/site
+node /home/node/work/playwright-ui/scripts/save-ui-run.mjs --grep @journey
+```
+
+It needs the UI fork at `/home/node/work/playwright-ui` and the local Playwright
+binary in `apps/site/node_modules/.bin`. The script copies
+`ui-saved-run.jsonl` into the installed trace viewer.
+
+The normal `npm run test:e2e:ui` deletes and replaces that installed directory.
+Preserve the file in `scripts/sync-pw-ui.mjs`:
+
+```js
+const savedRun = path.join(target, 'ui-saved-run.jsonl');
+const saved = fs.existsSync(savedRun) ? fs.readFileSync(savedRun) : undefined;
+fs.rmSync(target, { recursive: true, force: true });
+fs.cpSync(path.join(sourceDir, 'traceViewer'), target, { recursive: true });
+if (saved)
+  fs.writeFileSync(savedRun, saved);
+```
+
+Then the order is:
+
+```bash
+cd /home/node/work/juniorhub/apps/site
+node /home/node/work/playwright-ui/scripts/save-ui-run.mjs --grep @journey
+cd /home/node/work/juniorhub
+npm run test:e2e:ui
+```
+
+Open `http://127.0.0.1:8101/`; matching tests show the saved status and trace.
+If the sync is not changed, start UI mode without it and run the save afterwards,
+then reload the page.
 
 ## Full-page screenshots
 
@@ -88,10 +127,9 @@ await test.step('captures the full page', async step => {
 });
 ```
 
-The UI session left uncommitted copies of this helper and six journey calls in
-the Junior Hub worktree. Keep them if full-page images should appear in every
-journey; otherwise discard them. The vendor refresh overwrites the vendor
-directory either way.
+If `apps/site/tests/e2e/attachments.ts` does not have both helpers, add the
+`attachScreenshot` and `attachFullPage` functions there. The vendor refresh
+overwrites the vendor directory, not the test helpers.
 
 Clipboard writes work on `http://localhost:8101` or HTTPS. The tailnet HTTP URL
 downloads the PNG instead.

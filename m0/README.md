@@ -51,5 +51,14 @@ starts that server automatically, so the journey suite needs no second shell.
 `tests/attachment.spec.ts` attaches a full-page screenshot to a test step. Open
 it in UI mode, select it, and use the copy button under **Attachments**.
 
+To try a saved run:
+
+```bash
+PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node ../scripts/save-ui-run.mjs \
+  --grep "a first-time visitor"
+```
+
+Then reload UI mode. The matching test shows its saved status and trace.
+
 `node_modules/`, `browsers/`, `test-results/` and `playwright-report/` are
 gitignored. Stop the server when the check is done.

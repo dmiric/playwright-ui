@@ -30,7 +30,7 @@ protocol that is not stable across releases.
 |---|---|
 | M0 | Done: the fork builds and the stock UI loads from it |
 | M3 | In progress: full screen toggle done; pane collapse and review mode remain |
-| M4 | Assets path done; `ui-v1.63.0-jh.8` is ready for the Junior Hub handoff |
+| M4 | Assets path done; `ui-v1.63.0-jh.9` is ready for the Junior Hub handoff |
 | M1, M2, M5 | Dropped: the Documentation tab is not part of the UI |
 
 ## Build
@@ -106,6 +106,8 @@ merge:
 | `packages/trace-viewer/src/ui/attachmentsTab.tsx` | Copy/download button on image attachments |
 | `packages/trace-viewer/src/ui/attachmentsTab.css` | Attachment action/status layout |
 | `packages/trace-viewer/src/ui/attachmentUtils.ts` | Shared attachment URLs, image selection and clipboard/download helper |
+| `packages/trace-viewer/src/ui/savedRun.ts` | Replays a saved tagged run into UI mode |
+| `scripts/save-ui-run.mjs` | Runs tagged tests, saves the report and installs the preload file |
 | `packages/trace-viewer/src/ui/uiModeView.tsx` | Full screen state; hides the test sidebar; collapse and review mode planned |
 | `packages/trace-viewer/src/ui/uiModeView.css` | Full screen sidebar hiding; collapse rules planned |
 | `packages/trace-viewer/src/ui/reviewLayout.ts` | Planned for M3: layout state and `localStorage` persistence |
@@ -139,7 +141,8 @@ commands, output hashes, the served assets and a screenshot of the stock UI
 loaded from this build. The M3 full screen toggle is in
 [docs/M3-FULLSCREEN.md](docs/M3-FULLSCREEN.md), the Actions-tree rules in
 [docs/ACTION-TREE.md](docs/ACTION-TREE.md), and screenshot copying in
-[docs/SCREENSHOT-COPY.md](docs/SCREENSHOT-COPY.md). The harness is in `m0/`.
+[docs/SCREENSHOT-COPY.md](docs/SCREENSHOT-COPY.md), and saved runs in
+[docs/SAVED-RUN.md](docs/SAVED-RUN.md). The harness is in `m0/`.
 
 The remaining milestones are in BRIEF.md §5. The distribution and change loop
 is in [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md), and the rebase procedure for

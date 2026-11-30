@@ -89,12 +89,13 @@ from the output. M3 has started: the snapshot toolbar has a full screen toggle t
 test sidebar, timeline and properties pane while keeping the actions list and
 preview. See [docs/M3-FULLSCREEN.md](docs/M3-FULLSCREEN.md).
 
-The latest UI build is `ui-v1.63.0-jh.8`: setup API calls are hidden by
+The latest UI build is `ui-v1.63.0-jh.9`: setup API calls are hidden by
 default, the Actions tree toggles on a second click with one open branch, and
 image attachments have copy/download buttons in both the Attachments tab and
-the Actions row. See
-[docs/ACTION-TREE.md](docs/ACTION-TREE.md) and
-[docs/SCREENSHOT-COPY.md](docs/SCREENSHOT-COPY.md). Junior Hub is updated by
+the Actions row. Tagged runs can be saved and preloaded. See
+[docs/ACTION-TREE.md](docs/ACTION-TREE.md),
+[docs/SCREENSHOT-COPY.md](docs/SCREENSHOT-COPY.md), and
+[docs/SAVED-RUN.md](docs/SAVED-RUN.md). Junior Hub is updated by
 its own session from [docs/JUNIOR-HUB-HANDOFF.md](docs/JUNIOR-HUB-HANDOFF.md).
 
 The next work is per-pane collapse controls and review mode. See BRIEF.md §5
