@@ -23,7 +23,8 @@ untagged
 ```
 
 The tree opens fully expanded. Tests with no role tag go into **untagged**,
-which is placed last.
+which is placed last. Selecting a test does not scroll the list, so the row stays
+where it is.
 
 ## Which tag becomes the folder
 
