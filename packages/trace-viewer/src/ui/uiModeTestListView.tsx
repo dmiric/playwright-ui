@@ -51,10 +51,29 @@ export const TestListView: React.FC<{
   setFilterText: (text: string) => void,
   onRevealSource: () => void,
 }> = ({ filterText, testModel, testServerConnection, testTree, runTests, runningState, watchAll, watchedTreeIds, setWatchedTreeIds, isLoading, onItemSelected, requestedCollapseAllCount, requestedExpandAllCount, setFilterText, onRevealSource }) => {
-  const [treeState, setTreeState] = React.useState<TreeState>({ expandedItems: new Map() });
+  const [treeState, setTreeState] = React.useState<TreeState>(() => {
+    const expandedItems = new Map<string, boolean>();
+    for (const item of testTree.flatTreeItems())
+      expandedItems.set(item.id, true);
+    return { expandedItems };
+  });
   const [selectedTreeItemId, setSelectedTreeItemId] = React.useState<string | undefined>();
   const [collapseAllCount, setCollapseAllCount] = React.useState(requestedCollapseAllCount);
   const [expandAllCount, setExpandAllCount] = React.useState(requestedExpandAllCount);
+
+  // Open the tree expanded on first load and whenever new items appear. Manual
+  // collapse is preserved because an existing false entry is left alone.
+  React.useEffect(() => {
+    let changed = false;
+    for (const item of testTree.flatTreeItems()) {
+      if (treeState.expandedItems.has(item.id))
+        continue;
+      treeState.expandedItems.set(item.id, true);
+      changed = true;
+    }
+    if (changed)
+      setTreeState({ ...treeState });
+  }, [testTree, treeState]);
 
   // Look for a first failure within the run batch to select it.
   React.useEffect(() => {
