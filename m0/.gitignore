@@ -2,3 +2,5 @@ node_modules/
 browsers/
 test-results/
 playwright-report/
+
+ui-saved-run/

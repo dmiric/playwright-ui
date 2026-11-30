@@ -19,6 +19,7 @@ import '@web/common.css';
 import React from 'react';
 import { TeleSuite } from '@testIsomorphic/teleReceiver';
 import { TeleSuiteUpdater, type TeleSuiteUpdaterProgress, type TeleSuiteUpdaterTestModel } from '@testIsomorphic/teleSuiteUpdater';
+import { loadSavedRun } from './savedRun';
 import type { TeleTestCase } from '@testIsomorphic/teleReceiver';
 import type * as reporterTypes from 'playwright/types/testReporter';
 import { SplitView } from '@web/components/splitView';
@@ -230,6 +231,9 @@ export const UIModeView: React.FC<{}> = ({
 
         const result = await testServerConnection.listTests({ projects: queryParams.projects, locations: queryParams.args, grep: queryParams.grep, grepInvert: queryParams.grepInvert, onlyChanged });
         teleSuiteUpdater.processListReport(result.report);
+        // Let the list report dispatch before replaying saved results against it.
+        await new Promise(resolve => setTimeout(resolve, 0));
+        await loadSavedRun(teleSuiteUpdater);
 
         testServerConnection.onReport(params => {
           teleSuiteUpdater.processTestReportEvent(params);
