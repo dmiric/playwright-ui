@@ -110,6 +110,7 @@ export const UIModeView: React.FC<{}> = ({
   const [progress, setProgress] = React.useState<TeleSuiteUpdaterProgress & { total: number } | undefined>();
   const [selectedItem, setSelectedItem] = React.useState<{ treeItem?: TreeItem, testFile?: SourceLocation, testCase?: reporterTypes.TestCase }>({});
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
+  const [isLiveReady, setIsLiveReady] = React.useState<boolean>(false);
   const [runningState, setRunningState] = React.useState<{ testIds: Set<string>, itemSelectedByUser?: boolean, completed?: boolean } | undefined>();
   const isRunningTest = runningState && !runningState.completed;
 
@@ -217,6 +218,7 @@ export const UIModeView: React.FC<{}> = ({
 
     setTestModel(undefined);
     setIsLoading(true);
+    setIsLiveReady(false);
     setWatchedTreeIds({ value: new Set() });
     (async () => {
       try {
@@ -240,6 +242,7 @@ export const UIModeView: React.FC<{}> = ({
         // Let the list report dispatch before replaying saved results against it.
         await new Promise(resolve => setTimeout(resolve, 0));
         await loadSavedRun(teleSuiteUpdater);
+        setIsLiveReady(true);
 
         testServerConnection.onReport(params => {
           teleSuiteUpdater.processTestReportEvent(params);
@@ -299,7 +302,7 @@ export const UIModeView: React.FC<{}> = ({
   }, [filterText, testModel, statusFilters, projectFilters, runningState, isRunningTest, mergeFiles]);
 
   const runTests = React.useCallback((mode: 'queue-if-busy' | 'bounce-if-busy', filter: { testIds: Iterable<string>, locations: Iterable<string> }) => {
-    if (!testServerConnection || !testModel)
+    if (!testServerConnection || !testModel || !isLiveReady)
       return;
     if (mode === 'bounce-if-busy' && isRunningTest)
       return;
@@ -351,7 +354,7 @@ export const UIModeView: React.FC<{}> = ({
       setTestModel({ ...testModel });
       setRunningState(oldState => oldState ? ({ ...oldState, completed: true }) : undefined);
     });
-  }, [projectFilters, isRunningTest, testModel, testServerConnection, updateSnapshots, singleWorker, stopOnFailure]);
+  }, [projectFilters, isRunningTest, testModel, testServerConnection, updateSnapshots, singleWorker, stopOnFailure, isLiveReady]);
 
   const runVisibleTests = React.useCallback(() => runTests('bounce-if-busy', testTree.collectTestIds(testTree.rootItem)), [runTests, testTree]);
 
@@ -511,7 +514,7 @@ export const UIModeView: React.FC<{}> = ({
         <Toolbar noShadow={true} noMinHeight={true}>
           <img src='playwright-logo.svg' alt='Playwright logo' />
           <div className='section-title'>Playwright</div>
-          <ToolbarButton icon='refresh' title='Reload' onClick={() => reloadTests()} disabled={isRunningTest || isLoading}></ToolbarButton>
+          <ToolbarButton icon='refresh' title='Reload' onClick={() => reloadTests()} disabled={isRunningTest || isLoading || !isLiveReady}></ToolbarButton>
           <div style={{ position: 'relative' }}>
             <ToolbarButton icon={'terminal'} title={'Toggle output — ' + (isMac ? '⌃`' : 'Ctrl + `')} toggled={isShowingOutput} errorBadge={outputContainsError ? 'Output contains error' : undefined} onClick={() => { setIsShowingOutput(!isShowingOutput); }} />
           </div>
@@ -531,7 +534,7 @@ export const UIModeView: React.FC<{}> = ({
         <Toolbar className='section-toolbar' noMinHeight={true}>
           {!isRunningTest && !progress && <div className='section-title'>Tests</div>}
           {progress && renderStatusLine(progress, isRunningTest ? runningState.testIds.size : progress.total, !!isRunningTest)}
-          <ToolbarButton icon='play' title='Run all — F5' onClick={runVisibleTests} disabled={isRunningTest || isLoading}></ToolbarButton>
+          <ToolbarButton icon='play' title='Run all — F5' onClick={runVisibleTests} disabled={isRunningTest || isLoading || !isLiveReady}></ToolbarButton>
           <ToolbarButton icon='debug-stop' title={'Stop — ' + (isMac ? '⇧F5' : 'Shift + F5')} onClick={() => testServerConnection?.stopTests({})} disabled={!isRunningTest || isLoading} testId={'stop-button'}></ToolbarButton>
           <ToolbarButton icon='eye' title='Watch all' toggled={watchAll} onClick={() => {
             setWatchedTreeIds({ value: new Set() });
