@@ -30,7 +30,7 @@ protocol that is not stable across releases.
 |---|---|
 | M0 | Done: the fork builds and the stock UI loads from it |
 | M3 | In progress: full screen toggle done; pane collapse and review mode remain |
-| M4 | Assets path done; `ui-v1.63.0-jh.11` is ready for the Junior Hub handoff |
+| M4 | Assets path done; `ui-v1.63.0-jh.12` is ready for the Junior Hub handoff |
 | M1, M2, M5 | Dropped: the Documentation tab is not part of the UI |
 
 ## Build
@@ -101,6 +101,7 @@ merge:
 | `packages/trace-viewer/src/ui/uiModeTraceView.tsx` | Pass the full screen state to the workbench |
 | `packages/trace-viewer/src/ui/snapshotTab.tsx` | Full screen button beside the new-tab button; full screen frame sizing |
 | `packages/trace-viewer/src/ui/snapshotTab.css` | Full screen frame padding and shadow |
+| `packages/trace-viewer/src/ui/uiModeTestListView.tsx` | Test tree opens expanded and expands new items |
 | `packages/trace-viewer/src/ui/actionList.tsx` | Second-click toggle, one open branch, and copy icon on image attachments |
 | `packages/trace-viewer/src/ui/actionList.css` | Action titles and subtitles wrap; chevron and duration stay on the first line |
 | `packages/trace-viewer/src/ui/attachmentsTab.tsx` | Copy/download button on image attachments |
