@@ -216,6 +216,7 @@ export const TestListView: React.FC<{
     }}
     isError={treeItem => treeItem.kind === 'group' ? treeItem.hasLoadErrors : false}
     autoExpandDepth={filterText ? 5 : 1}
+    scrollSelectedIntoView={false}
     noItemsMessage={isLoading ? 'Loading\u2026' : 'No tests'} />;
 };
 
