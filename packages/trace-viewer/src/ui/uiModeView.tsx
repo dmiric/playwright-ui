@@ -19,7 +19,7 @@ import '@web/common.css';
 import React from 'react';
 import { TeleSuite } from '@testIsomorphic/teleReceiver';
 import { TeleSuiteUpdater, type TeleSuiteUpdaterProgress, type TeleSuiteUpdaterTestModel } from '@testIsomorphic/teleSuiteUpdater';
-import { loadSavedRun } from './savedRun';
+import { loadSavedRun, loadSavedTree } from './savedRun';
 import type { TeleTestCase } from '@testIsomorphic/teleReceiver';
 import type * as reporterTypes from 'playwright/types/testReporter';
 import { SplitView } from '@web/components/splitView';
@@ -220,6 +220,12 @@ export const UIModeView: React.FC<{}> = ({
     setWatchedTreeIds({ value: new Set() });
     (async () => {
       try {
+        // Render the saved test tree and its results while the live test server
+        // discovers tests.
+        if (await loadSavedTree(teleSuiteUpdater)) {
+          await loadSavedRun(teleSuiteUpdater);
+          setIsLoading(false);
+        }
         await testServerConnection.initialize({
           interceptStdio: true,
           watchTestDirs: true

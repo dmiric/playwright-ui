@@ -99,8 +99,16 @@ const traceViewerDir = path.join(path.dirname(playwrightCore), 'lib', 'vite', 't
 const savedRunFile = path.join(traceViewerDir, 'ui-saved-run.jsonl');
 fs.copyFileSync(reportFile, savedRunFile);
 
+const treeFile = path.join(outputDir, 'tree.jsonl');
+const treeMethods = new Set(['onConfigure', 'onProject', 'onBegin']);
+const treeMessages = messages.filter(message => treeMethods.has(message.method));
+fs.writeFileSync(treeFile, treeMessages.map(message => JSON.stringify(message)).join('\n') + '\n');
+const savedTreeFile = path.join(traceViewerDir, 'ui-saved-tree.jsonl');
+fs.copyFileSync(treeFile, savedTreeFile);
+
 fs.rmSync(blobDir, { recursive: true, force: true });
 console.log(`save-ui-run: saved ${messages.length} events${testsFailed ? ' (tests failed)' : ''}`);
 console.log(`save-ui-run: resources ${outputDir}`);
 console.log(`save-ui-run: preload ${savedRunFile}`);
+console.log(`save-ui-run: tree ${savedTreeFile}`);
 process.exitCode = testsFailed ? 1 : 0;

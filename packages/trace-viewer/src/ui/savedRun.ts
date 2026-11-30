@@ -18,6 +18,24 @@ import type { TeleSuiteUpdater } from '@testIsomorphic/teleSuiteUpdater';
 
 // A saved run is a JSONL file of the same report events the test server sends.
 // It is produced from a blob report and served next to uiMode.html.
+
+// The tree snapshot contains onConfigure/onProject/onBegin. Using it before the
+// live list lets the saved tree render while test discovery is still running.
+export async function loadSavedTree(updater: TeleSuiteUpdater): Promise<boolean> {
+  try {
+    const response = await fetch('./ui-saved-tree.jsonl', { cache: 'no-cache' });
+    if (!response.ok)
+      return false;
+    const messages = (await response.text()).split('\n')
+        .filter(line => line.trim())
+        .map(line => JSON.parse(line));
+    updater.processListReport(messages);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function loadSavedRun(updater: TeleSuiteUpdater): Promise<boolean> {
   try {
     const response = await fetch('./ui-saved-run.jsonl', { cache: 'no-cache' });
