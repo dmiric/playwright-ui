@@ -143,6 +143,7 @@ export const UIModeView: React.FC<{}> = ({
   const [onlyChanged, setOnlyChanged] = useSetting<boolean>('only-changed', false);
   const [stopOnFailure, setStopOnFailure] = useSetting<boolean>('stop-on-failure', false);
   const [mergeFiles] = useSetting('mergeFiles', false);
+  const [groupByTags, setGroupByTags] = useSetting<boolean>('group-by-tags', true);
 
   const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -295,11 +296,13 @@ export const UIModeView: React.FC<{}> = ({
       return { testTree: new TestTree('', new TeleSuite('', 'root'), [], projectFilters, queryParams.pathSeparator, mergeFiles) };
     const testTree = new TestTree('', testModel.rootSuite, testModel.loadErrors, projectFilters, queryParams.pathSeparator, mergeFiles);
     testTree.filterTree(filterText, statusFilters, isRunningTest ? runningState?.testIds : undefined);
+    if (groupByTags)
+      testTree.groupByTags();
     testTree.sortAndPropagateStatus();
     testTree.shortenRoot();
     testTree.flattenForSingleProject();
     return { testTree };
-  }, [filterText, testModel, statusFilters, projectFilters, runningState, isRunningTest, mergeFiles]);
+  }, [filterText, testModel, statusFilters, projectFilters, runningState, isRunningTest, mergeFiles, groupByTags]);
 
   const runTests = React.useCallback((mode: 'queue-if-busy' | 'bounce-if-busy', filter: { testIds: Iterable<string>, locations: Iterable<string> }) => {
     if (!testServerConnection || !testModel || !isLiveReady)
@@ -573,6 +576,7 @@ export const UIModeView: React.FC<{}> = ({
           <div className='section-title'>Testing Options</div>
         </Toolbar>
         {testingOptionsVisible && <SettingsView settings={[
+          { type: 'check', value: groupByTags, set: setGroupByTags, name: 'Group by tags' },
           { type: 'check', value: singleWorker, set: setSingleWorker, name: 'Single worker' },
           { type: 'check', value: stopOnFailure, set: setStopOnFailure, name: 'Stop on first failure' },
           { type: 'select', options: [

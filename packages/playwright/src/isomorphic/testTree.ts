@@ -184,6 +184,56 @@ export class TestTree {
     }
   }
 
+  groupByTags() {
+    const cases: TestCaseItem[] = [];
+    const collect = (item: TreeItem) => {
+      if (item.kind === 'case')
+        cases.push(item);
+      else
+        item.children.forEach(collect);
+    };
+    this.rootItem.children.forEach(collect);
+
+    const groups = new Map<string, GroupItem>();
+    for (const testCase of cases) {
+      const tags = testCase.tags.map(tag => tag.startsWith('@') ? tag.slice(1) : tag);
+      const groupTitle = tags.find(tag => tag !== 'journey') ?? tags[0] ?? 'untagged';
+      let group = groups.get(groupTitle);
+      if (!group) {
+        group = {
+          kind: 'group',
+          subKind: 'folder',
+          id: 'tag:' + groupTitle,
+          title: groupTitle,
+          location: { file: '', line: 0, column: 0 },
+          duration: 0,
+          parent: this.rootItem,
+          children: [],
+          status: 'none',
+          hasLoadErrors: false,
+        };
+        groups.set(groupTitle, group);
+        this._treeItemById.set(group.id, group);
+      }
+      const oldParent = testCase.parent;
+      if (oldParent) {
+        const index = oldParent.children.indexOf(testCase);
+        if (index !== -1)
+          oldParent.children.splice(index, 1);
+      }
+      this._addChild(group, testCase);
+    }
+    this.rootItem.children = [...groups.values()].sort((a, b) => {
+      if (a.title === 'untagged')
+        return 1;
+      if (b.title === 'untagged')
+        return -1;
+      return 0;
+    });
+    for (const group of groups.values())
+      group.parent = this.rootItem;
+  }
+
   private _addChild(parent: TreeItem, child: TreeItem) {
     parent.children.push(child);
     child.parent = parent;
