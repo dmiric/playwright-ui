@@ -134,3 +134,12 @@
   height: 28px;
   line-height: 28px;
 }
+
+.action-list-container .tree-view-entry.qa-action-changed > .codicon,
+.tree-view-content:focus .action-list-container .tree-view-entry.qa-action-changed.selected > .codicon {
+  color: var(--vscode-editorWarning-foreground, #d98b0b) !important;
+}
+
+.action-list-container .tree-view-entry.qa-action-changed.qa-action-opened > .codicon {
+  opacity: 0.45;
+}

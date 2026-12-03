@@ -32,7 +32,7 @@ import { ToolbarButton } from '@web/components/toolbarButton';
 import { testStatusIcon } from './testUtils';
 import { getMetainfo } from '@isomorphic/protocolMetainfo';
 import { formatProtocolParam, renderSubtitleForCall } from '@isomorphic/protocolFormatter';
-import { findQaStepMark, type QaStepMark } from './qa';
+import { findQaStepMark } from './qa';
 import { useQa } from './qaContext';
 
 export interface ActionListProps {
@@ -101,8 +101,8 @@ export const ActionList: React.FC<ActionListProps> = ({
 
   const render = React.useCallback((item: ActionTreeItem) => {
     const showAttachments = !!revealActionAttachment && !!item.action.attachments?.length;
-    return renderAction(item.action, { model, sdkLanguage, revealConsole, revealActionAttachment: () => revealActionAttachment?.(item.action.callId), isLive, showDuration: true, showBadges: true, showAttachments, qaMark: qaMarkFor(item)?.mark });
-  }, [model, isLive, revealConsole, revealActionAttachment, sdkLanguage, qaMarkFor]);
+    return renderAction(item.action, { model, sdkLanguage, revealConsole, revealActionAttachment: () => revealActionAttachment?.(item.action.callId), isLive, showDuration: true, showBadges: true, showAttachments });
+  }, [model, isLive, revealConsole, revealActionAttachment, sdkLanguage]);
 
   const isVisible = React.useCallback((item: ActionTreeItem) => {
     const timeVisible = !selectedTime || !item.action || (item.action.startTime <= selectedTime.maximum && item.action.endTime >= selectedTime.minimum);
@@ -159,6 +159,12 @@ export const ActionList: React.FC<ActionListProps> = ({
       revealSelectedKey={showAllCounter}
       toggleExpandedOnSecondClick={true}
       singleExpandedItem={true}
+      itemClass={item => {
+        const mark = qaMarkFor(item)?.mark;
+        if (!mark)
+          return undefined;
+        return `qa-action-changed ${mark.opened ? 'qa-action-opened' : ''}`;
+      }}
     />
   </div>;
 };
@@ -174,9 +180,8 @@ export const renderAction = (
     showDuration?: boolean,
     showBadges?: boolean,
     showAttachments?: boolean,
-    qaMark?: QaStepMark,
   }) => {
-  const { model, sdkLanguage, revealConsole, revealActionAttachment, isLive, showDuration, showBadges, showAttachments, qaMark } = options;
+  const { model, sdkLanguage, revealConsole, revealActionAttachment, isLive, showDuration, showBadges, showAttachments } = options;
   const { errors, warnings } = model?.stats(action) ?? { errors: 0, warnings: 0 };
   const badgeLabel = [pluralize(errors, 'error'), pluralize(warnings, 'warning')].filter(Boolean).join(', ');
 
@@ -192,7 +197,6 @@ export const renderAction = (
   const copyableImage = imageAttachment(action.attachments);
   return <div className='action-title vbox'>
     <div className='hbox'>
-      {qaMark && <span className={`qa-action-marker ${qaMark.isNew ? 'qa-new' : 'qa-updated'} ${qaMark.opened ? 'qa-opened' : ''}`} title={qaMark.reason ?? (qaMark.isNew ? 'New action' : 'Page changed')}>{qaMark.isNew ? '+' : '→'}</span>}
       <span className='action-title-method' title={title}>{elements}</span>
       {(showDuration || showBadges || showAttachments || isSkipped) && <div className='spacer'></div>}
       {showAttachments && (copyableImage ?

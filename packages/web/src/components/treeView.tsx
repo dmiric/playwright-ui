@@ -49,6 +49,7 @@ export type TreeViewProps<T> = {
   toggleExpandedOnSecondClick?: boolean,
   singleExpandedItem?: boolean,
   scrollSelectedIntoView?: boolean,
+  itemClass?: (item: T) => string | undefined,
 };
 
 const scrollPositions = new Map<string, number>();
@@ -74,6 +75,7 @@ export function TreeView<T extends TreeItem>({
   toggleExpandedOnSecondClick,
   singleExpandedItem,
   scrollSelectedIntoView = true,
+  itemClass,
 }: TreeViewProps<T>) {
   const treeItems = React.useMemo(() => {
     return indexTree<T>(rootItem, selectedItem, treeState.expandedItems, autoExpandDepth || 0, isVisible);
@@ -231,6 +233,7 @@ export function TreeView<T extends TreeItem>({
           highlightedItem={highlightedItem}
           toggleExpandedOnSecondClick={toggleExpandedOnSecondClick}
           scrollSelectedIntoView={scrollSelectedIntoView}
+          itemClass={itemClass}
           setHighlightedItem={setHighlightedItem}
           render={render}
           icon={icon}
@@ -256,6 +259,7 @@ type TreeItemHeaderProps<T> = {
   icon?: (item: T) => string | undefined,
   toggleExpandedOnSecondClick?: boolean,
   scrollSelectedIntoView?: boolean,
+  itemClass?: (item: T) => string | undefined,
 };
 
 export function TreeItemHeader<T extends TreeItem>({
@@ -273,7 +277,8 @@ export function TreeItemHeader<T extends TreeItem>({
   title,
   icon,
   toggleExpandedOnSecondClick,
-  scrollSelectedIntoView = true }: TreeItemHeaderProps<T>) {
+  scrollSelectedIntoView = true,
+  itemClass }: TreeItemHeaderProps<T>) {
   const groupId = React.useId();
   const itemRef = React.useRef(null);
 
@@ -300,6 +305,7 @@ export function TreeItemHeader<T extends TreeItem>({
           'tree-view-entry',
           selectedItem === item && 'selected',
           highlightedItem === item && 'highlighted',
+          itemClass?.(item),
           isError?.(item) && 'error')}
       onClick={event => {
         if (toggleExpandedOnSecondClick && selectedItem === item && event.detail === 1) {
@@ -348,6 +354,7 @@ export function TreeItemHeader<T extends TreeItem>({
           highlightedItem={highlightedItem}
           toggleExpandedOnSecondClick={toggleExpandedOnSecondClick}
           scrollSelectedIntoView={scrollSelectedIntoView}
+          itemClass={itemClass}
           setHighlightedItem={setHighlightedItem}
           render={render}
           title={title}
