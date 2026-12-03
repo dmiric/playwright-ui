@@ -9,13 +9,13 @@ not changed here. Apply the update below in a Junior Hub session.
 
 | | |
 |---|---|
-| UI tag | `ui-v1.63.0-jh.16` |
-| UI commit | `a7a971a` |
+| UI tag | `ui-v1.63.0-jh.17` |
+| UI commit | `PENDING` |
 | Playwright | `1.63.0` |
 | Artifact | `dist/playwright-ui/1.63.0/` |
 | Current Junior Hub vendor | `1.63.0-jh.9` (check `apps/site/vendor/playwright-ui/1.63.0/manifest.json`) |
 
-jh.16 includes the saved tree preload; tagged tests and their results appear
+jh.17 includes the saved tree preload; tagged tests and their results appear
 before live discovery finishes. See [SAVED-RUN.md](SAVED-RUN.md).
 
 ## Update steps
@@ -44,7 +44,7 @@ If the artifact directory is missing, rebuild it in the UI fork:
 ```bash
 cd /home/node/work/playwright-ui
 git fetch --tags
-git checkout ui-v1.63.0-jh.16
+git checkout ui-v1.63.0-jh.17
 ./scripts/package-trace-viewer.sh
 ```
 
@@ -105,8 +105,8 @@ mode without it and run the save afterwards, then reload the page.
 
 ## QA change markers
 
-The site-changing agent writes `apps/site/qa/changes.json`; the tool copies it
-to `ui-qa-changes.json`. Each journey step should also attach its page URL:
+The site-changing agent appends to `apps/site/qa/changes.json` with
+`scripts/qa-change.mjs`; the tool copies it to `ui-qa-changes.json`. Each journey step should also attach its page URL:
 
 ```ts
 await step.attach('_qa', {
@@ -119,7 +119,7 @@ The normal UI asset sync must preserve three preload files:
 `ui-saved-run.jsonl`, `ui-saved-tree.jsonl` and `ui-qa-changes.json`. Extend the
 preservation map in `scripts/sync-pw-ui.mjs` to include all three.
 
-See [QA-MARKS.md](QA-MARKS.md) for the manifest and the match rules.
+See [QA-MARKS.md](QA-MARKS.md) for the CLI, ledger and match rules.
 
 ## Full-page screenshots
 

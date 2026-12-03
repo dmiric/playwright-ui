@@ -15,7 +15,11 @@
  */
 
 export type QaChange = {
+  id?: string;
   summary?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  resolvedAt?: string | null;
   routes?: string[];
   tests?: string[];
   actions?: string[];
@@ -82,8 +86,8 @@ export async function loadQaState(): Promise<QaStateData> {
   const report = await fetchText('./ui-saved-run.jsonl');
   const parsed = report ? parseReport(report) : new Map<string, ParsedTest>();
 
-  const changes = manifest?.changes ?? [];
-  const updatedAt = manifest?.updatedAt;
+  const changes = (manifest?.changes ?? []).filter(change => !change.resolvedAt);
+  const fallbackTime = manifest?.updatedAt;
   const tests = new Map<string, QaTestMark>();
   const steps = new Map<string, QaStepMark>();
   const previousTests = new Set(previous?.tests ?? []);
@@ -93,34 +97,36 @@ export async function loadQaState(): Promise<QaStateData> {
 
   for (const test of parsed.values()) {
     currentTests.push(test.key);
-    let testReason: string | undefined;
-    const explicitTest = changes.find(change => matchesTest(change, test));
-    if (explicitTest)
-      testReason = explicitTest.summary ?? 'Test changed';
+    const explicitTest = newestChange(changes, change => matchesTest(change, test), fallbackTime);
+    let testReason = explicitTest?.change.summary;
+    let testTime = explicitTest?.time;
+    let testUpdated = explicitTest ? changedAfter(testTime, opened[`test:${test.key}`]) : false;
 
     for (const step of test.steps.values()) {
       const stepKey = `${test.title}::${step.title}`;
       currentSteps.push(stepKey);
       const openedAt = opened[`step:${stepKey}`];
-      const routeChange = changes.find(change => change.routes?.some(route => step.url && routeMatches(route, step.url)));
-      const explicitAction = changes.find(change => change.actions?.some(action => action === step.title || action === stepKey || action === `${test.title}::${step.title}`));
-      const reason = explicitAction?.summary ?? routeChange?.summary ?? (explicitTest ? testReason : undefined);
+      const stepChange = newestChange(changes, change => {
+        return !!change.routes?.some(route => step.url && routeMatches(route, step.url))
+          || !!change.actions?.some(action => action === step.title || action === stepKey || action === `${test.title}::${step.title}`);
+      }, fallbackTime);
+      const change = stepChange ?? explicitTest;
+      const reason = change?.change.summary;
       const isNew = !!previous && !previousSteps.has(stepKey);
-      const updated = !!reason && (!openedAt || !updatedAt || new Date(updatedAt) > new Date(openedAt));
-      if (reason)
-        testReason = testReason ?? reason;
+      const updated = !!change && changedAfter(change.time, openedAt);
+      if (reason && (!testReason || (change!.time ?? 0) >= (testTime ?? 0))) {
+        testReason = reason;
+        testTime = change!.time;
+      }
       if (updated || isNew) {
         steps.set(stepKey, { updated, isNew, reason, opened: !!openedAt });
-        if (updated)
-          testReason = testReason ?? reason;
+        testUpdated = testUpdated || updated;
       }
     }
 
-    const openedAt = opened[`test:${test.key}`];
     const isNew = !!previous && !previousTests.has(test.key);
-    const updated = !!testReason && (!openedAt || !updatedAt || new Date(updatedAt) > new Date(openedAt));
-    if (updated || isNew)
-      tests.set(test.key, { updated, isNew, reason: testReason, opened: !!openedAt });
+    if (testUpdated || isNew)
+      tests.set(test.key, { updated: testUpdated, isNew, reason: testReason ?? 'Test changed', opened: !!opened[`test:${test.key}`] });
   }
 
   writeJson('qa.index', { tests: currentTests, steps: currentSteps });
@@ -197,6 +203,25 @@ function parseReport(text: string): Map<string, ParsedTest> {
     }
   }
   return tests;
+}
+
+function newestChange(changes: QaChange[], predicate: (change: QaChange) => boolean, fallbackTime?: string): { change: QaChange, time: number | undefined } | undefined {
+  let newest: { change: QaChange, time: number | undefined } | undefined;
+  for (const change of changes) {
+    if (!predicate(change))
+      continue;
+    const value = change.updatedAt ?? change.createdAt ?? fallbackTime;
+    const time = value ? new Date(value).getTime() : undefined;
+    if (!newest || (time ?? 0) >= (newest.time ?? 0))
+      newest = { change, time };
+  }
+  return newest;
+}
+
+function changedAfter(time: number | undefined, openedAt: string | undefined): boolean {
+  if (!openedAt || time === undefined)
+    return true;
+  return time > new Date(openedAt).getTime();
 }
 
 function matchesTest(change: QaChange, test: ParsedTest): boolean {

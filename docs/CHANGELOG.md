@@ -21,6 +21,7 @@ pinned to Playwright `1.63.0`; the `jh.N` suffix is the fork build.
 | `jh.14` | 2026-11-30 | Keep the selected test in place |
 | `jh.15` | 2026-12-03 | QA change markers and opened state |
 | `jh.16` | 2026-12-03 | Use the action caret as the orange QA marker |
+| `jh.17` | 2026-12-03 | Append-only QA ledger CLI and per-change timestamps |
 
 The architecture and file ownership are in [FORK.md](../FORK.md). Feature notes
 are in [SAVED-RUN.md](SAVED-RUN.md), [SCREENSHOT-COPY.md](SCREENSHOT-COPY.md),

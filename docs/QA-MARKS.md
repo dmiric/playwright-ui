@@ -1,6 +1,6 @@
 # QA change markers
 
-Date: 3 Dec 2026. Status: **implemented in UI build 1.63.0-jh.15**.
+Date: 3 Dec 2026. Status: **implemented in UI build 1.63.0-jh.17**.
 
 ## In plain terms
 
@@ -10,33 +10,65 @@ marks affected tests and steps, then remembers what you opened.
 
 ![QA marker in the test tree and Actions tab](../m0/screenshot-qa.png)
 
-## Agent manifest
+## Agent ledger
 
-Write `apps/site/qa/changes.json`:
+The agent appends to `apps/site/qa/changes.json` with the CLI. It does not
+rewrite the file.
+
+```bash
+cd /home/node/work/juniorhub/apps/site
+node /home/node/work/playwright-ui/scripts/qa-change.mjs \
+  --summary "Contact page headline changed" \
+  --route "/contact.html"
+
+node /home/node/work/playwright-ui/scripts/qa-change.mjs \
+  --summary "Payout confirmation copy changed" \
+  --test "run-cohort-and-payout.e2e.spec.ts::runs the cohort and requests the payout" \
+  --action "Requests the payout"
+```
+
+The command appends an entry, keeps older entries, writes atomically and prints
+the new id:
 
 ```json
 {
-  "updatedAt": "2026-12-03T19:00:00Z",
+  "version": 1,
+  "updatedAt": "2026-12-04T09:00:00Z",
   "changes": [
     {
-      "summary": "Contact page headline changed",
-      "routes": ["/contact.html"]
-    },
-    {
+      "id": "2026-12-04-payout-confirmation-copy-changed",
+      "createdAt": "2026-12-04T09:00:00Z",
       "summary": "Payout confirmation copy changed",
+      "routes": [],
       "tests": ["run-cohort-and-payout.e2e.spec.ts::runs the cohort and requests the payout"],
-      "actions": ["Requests the payout"]
+      "actions": ["Requests the payout"],
+      "resolvedAt": null
     }
   ]
 }
 ```
 
+Useful commands:
+
+```bash
+# Show unresolved entries
+node /home/node/work/playwright-ui/scripts/qa-change.mjs --list
+
+# Retire an entry after review
+node /home/node/work/playwright-ui/scripts/qa-change.mjs --resolve <id>
+
+# Preview without writing
+node /home/node/work/playwright-ui/scripts/qa-change.mjs --summary "..." --route "..." --dry-run
+```
+
 - `routes` match the URL each journey step visited.
 - `tests` and `actions` are explicit overrides.
-- `updatedAt` makes an old opened item become orange again when a newer manifest
-  is present.
+- Each entry has its own `createdAt`; a newer change on the same route makes an
+  opened item orange again. Older changes do not re-flag an item you already
+  opened after them.
+- `resolvedAt` removes an entry from the active marks.
 
-`save-ui-run.mjs` copies this file to the installed trace viewer as
+`save-ui-run.mjs` copies the ledger to the installed trace viewer as
 `ui-qa-changes.json`. The file is optional; without it only new tests/steps are
 marked.
 
