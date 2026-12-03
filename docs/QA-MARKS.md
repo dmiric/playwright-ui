@@ -57,10 +57,11 @@ tab. The index uses the URL and step title to match the manifest.
 ## Marks
 
 - Test tree: orange `!` for a page change, orange `+` for a new test.
-- Actions tab: orange `→` for a changed step, `+` for a new step. Child protocol
-  actions inherit their step marker.
-- Opening a test or step dims the marker. The state is kept in `localStorage`
-  under `qa.opened`.
+- Actions tab: the existing disclosure caret turns orange for a changed step.
+  New and changed steps use the same caret; child protocol actions inherit the
+  caret marker from their step.
+- Opening a test or step dims the marker (the caret becomes translucent). The
+  state is kept in `localStorage` under `qa.opened`.
 - New tests and steps are detected by comparing the current saved index with the
   last index in `localStorage` under `qa.index`.
 
