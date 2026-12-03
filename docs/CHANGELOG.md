@@ -1,0 +1,26 @@
+# Playwright UI fork changelog
+
+This file records every published build of the fork. The source version stays
+pinned to Playwright `1.63.0`; the `jh.N` suffix is the fork build.
+
+| Build | Date | Change |
+|---|---|---|
+| `jh.1` | 2026-11-28 | Produce the versioned UI artifact for Junior Hub |
+| `jh.2` | 2026-11-28 | Centre disclosure chevrons in wrapped action rows |
+| `jh.3` | 2026-11-28 | Remove the Documentation tab |
+| `jh.4` | 2026-11-28 | Hide setup API calls in UI mode |
+| `jh.5` | 2026-11-29 | Toggle action rows on a second click |
+| `jh.6` | 2026-11-29 | Copy screenshot attachments |
+| `jh.7` | 2026-11-29 | Type clipboard image payloads |
+| `jh.8` | 2026-11-29 | Copy screenshots from action rows |
+| `jh.9` | 2026-11-30 | Preload tagged saved runs |
+| `jh.10` | 2026-11-30 | Preload the saved test tree |
+| `jh.11` | 2026-11-30 | Block runs until live discovery finishes |
+| `jh.12` | 2026-11-30 | Open the test tree expanded |
+| `jh.13` | 2026-11-30 | Group the test tree by role tags |
+| `jh.14` | 2026-11-30 | Keep the selected test in place |
+| `jh.15` | 2026-12-03 | QA change markers and opened state |
+
+The architecture and file ownership are in [FORK.md](../FORK.md). Feature notes
+are in [SAVED-RUN.md](SAVED-RUN.md), [SCREENSHOT-COPY.md](SCREENSHOT-COPY.md),
+[TREE-GROUPING.md](TREE-GROUPING.md) and [QA-MARKS.md](QA-MARKS.md).

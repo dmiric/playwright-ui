@@ -106,9 +106,17 @@ fs.writeFileSync(treeFile, treeMessages.map(message => JSON.stringify(message)).
 const savedTreeFile = path.join(traceViewerDir, 'ui-saved-tree.jsonl');
 fs.copyFileSync(treeFile, savedTreeFile);
 
+const qaChanges = path.join(cwd, 'qa', 'changes.json');
+const qaChangesTarget = path.join(traceViewerDir, 'ui-qa-changes.json');
+if (fs.existsSync(qaChanges))
+  fs.copyFileSync(qaChanges, qaChangesTarget);
+else
+  fs.rmSync(qaChangesTarget, { force: true });
+
 fs.rmSync(blobDir, { recursive: true, force: true });
 console.log(`save-ui-run: saved ${messages.length} events${testsFailed ? ' (tests failed)' : ''}`);
 console.log(`save-ui-run: resources ${outputDir}`);
 console.log(`save-ui-run: preload ${savedRunFile}`);
 console.log(`save-ui-run: tree ${savedTreeFile}`);
+console.log(`save-ui-run: qa changes ${fs.existsSync(qaChanges) ? qaChanges : '(none)'}`);
 process.exitCode = testsFailed ? 1 : 0;

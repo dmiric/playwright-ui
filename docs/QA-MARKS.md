@@ -1,0 +1,83 @@
+# QA change markers
+
+Date: 3 Dec 2026. Status: **implemented in UI build 1.63.0-jh.15**.
+
+## In plain terms
+
+A site-changing agent writes a small JSON file describing the pages it touched.
+The saved run records the URL of each journey step. The UI compares them and
+marks affected tests and steps, then remembers what you opened.
+
+![QA marker in the test tree and Actions tab](../m0/screenshot-qa.png)
+
+## Agent manifest
+
+Write `apps/site/qa/changes.json`:
+
+```json
+{
+  "updatedAt": "2026-12-03T19:00:00Z",
+  "changes": [
+    {
+      "summary": "Contact page headline changed",
+      "routes": ["/contact.html"]
+    },
+    {
+      "summary": "Payout confirmation copy changed",
+      "tests": ["run-cohort-and-payout.e2e.spec.ts::runs the cohort and requests the payout"],
+      "actions": ["Requests the payout"]
+    }
+  ]
+}
+```
+
+- `routes` match the URL each journey step visited.
+- `tests` and `actions` are explicit overrides.
+- `updatedAt` makes an old opened item become orange again when a newer manifest
+  is present.
+
+`save-ui-run.mjs` copies this file to the installed trace viewer as
+`ui-qa-changes.json`. The file is optional; without it only new tests/steps are
+marked.
+
+## Page evidence
+
+Add a hidden attachment to each journey step:
+
+```ts
+await step.attach('_qa', {
+  body: JSON.stringify({ url: page.url(), step: step.title }),
+  contentType: 'application/json',
+});
+```
+
+Attachments whose name starts with `_` are already hidden from the Attachments
+tab. The index uses the URL and step title to match the manifest.
+
+## Marks
+
+- Test tree: orange `!` for a page change, orange `+` for a new test.
+- Actions tab: orange `→` for a changed step, `+` for a new step. Child protocol
+  actions inherit their step marker.
+- Opening a test or step dims the marker. The state is kept in `localStorage`
+  under `qa.opened`.
+- New tests and steps are detected by comparing the current saved index with the
+  last index in `localStorage` under `qa.index`.
+
+## Match rules
+
+- Route patterns support `:param` and `*`; the locale prefix is optional.
+- A test is updated when any of its step URLs match a changed route, or it is
+  named explicitly.
+- A step is updated by its URL or an explicit `actions` entry.
+- Test keys normalize away the `tests/e2e/` prefix. Step keys use the test title
+  and step title, because the trace model prefixes the test title with its file.
+
+## Limits
+
+- The marker covers test steps. Low-level protocol actions inherit the step
+  marker; there is no separate change manifest for each click.
+- Review state is per browser. A shared endpoint can replace the
+  `localStorage` functions in `qa.ts` later.
+- The manifest must be written by the agent; the tool does not infer routes from
+  the git diff.

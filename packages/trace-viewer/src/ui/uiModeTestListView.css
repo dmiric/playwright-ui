@@ -39,3 +39,23 @@
 .tests-tree-view .tree-view-entry:not(.highlighted):not(.selected) .toolbar-button:not(.toggled) {
   display: none;
 }
+
+.qa-marker {
+  color: var(--vscode-editorWarning-foreground, #d98b0b);
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+.qa-marker.qa-opened {
+  opacity: 0.45;
+}
+
+.qa-action-marker {
+  color: var(--vscode-editorWarning-foreground, #d98b0b);
+  font-weight: 700;
+  margin-right: 3px;
+}
+
+.qa-action-marker.qa-opened {
+  opacity: 0.45;
+}
