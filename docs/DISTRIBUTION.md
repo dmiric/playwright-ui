@@ -67,7 +67,7 @@ apps/site/vendor/playwright-ui/1.63.0/
   "playwright": "1.63.0",
   "ui": "1.63.0-jh.16",
   "source": "https://github.com/dmiric/playwright-ui",
-  "commit": "PENDING",
+  "commit": "a7a971a",
   "files": 19
 }
 ```
