@@ -56,3 +56,27 @@
   padding: 4px 8px;
   line-height: 20px;
 }
+
+.workbench-main-with-panels {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.workbench-show-actions {
+  position: absolute;
+  top: 4px;
+  left: 36px;
+  z-index: 10;
+  background: var(--vscode-sideBar-background);
+  border: 1px solid var(--vscode-panel-border);
+}
+
+.workbench-show-properties {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  z-index: 10;
+  background: var(--vscode-sideBar-background);
+  border: 1px solid var(--vscode-panel-border);
+}

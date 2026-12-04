@@ -100,6 +100,8 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
   const [treeState, setTreeState] = usePartitionedState<TreeState>('treeState', { expandedItems: new Map() });
   const [actionFilterText, setActionFilterText] = React.useState('');
   const [isNarrowScreen, setIsNarrowScreen] = React.useState(() => window.matchMedia('(max-width: 700px)').matches);
+  const [isActionsCollapsed, setIsActionsCollapsed] = React.useState(() => window.innerWidth < 700);
+  const [isPropertiesCollapsed, setIsPropertiesCollapsed] = React.useState(() => window.innerWidth < 700);
 
   React.useEffect(() => {
     const media = window.matchMedia('(max-width: 700px)');
@@ -403,44 +405,50 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
     />}
     <SplitView
       sidebarSize={250}
-      sidebarHidden={isFullscreen}
+      sidebarHidden={isFullscreen || isPropertiesCollapsed}
       orientation={sidebarLocation === 'bottom' ? 'vertical' : 'horizontal'} settingName='propertiesSidebar'
-      main={<SplitView
-        sidebarSize={250}
-        orientation='horizontal'
-        sidebarIsFirst
-        settingName='actionListSidebar'
-        main={<div className='vbox workbench-preview-with-review'>
-          <div className='vbox workbench-preview'>
-            <SnapshotTabsView
-              action={activeAction}
-              model={model}
-              sdkLanguage={sdkLanguage}
-              testIdAttributeName={model?.testIdAttributeName || 'data-testid'}
-              isInspecting={isInspecting}
-              setIsInspecting={setIsInspecting}
-              highlightedElement={highlightedElement}
-              setHighlightedElement={elementPicked}
-              playback={playback}
-              isFullscreen={isFullscreen}
-              onToggleFullscreen={onToggleFullscreen} />
-          </div>
-          <ReviewPane action={activeAction} model={model} onOpenReviews={() => selectPropertiesTab('reviews')} />
-        </div>}
-        sidebar={
-          <TabbedPane
-            tabs={[actionsTab, metadataTab]}
-            rightToolbar={[actionsFilterWithCount]}
-            selectedTab={selectedNavigatorTab}
-            setSelectedTab={setSelectedNavigatorTab}
-          />
-        }
-      />}
+      main={<div className='vbox workbench-main-with-panels'>
+        <SplitView
+          sidebarSize={250}
+          sidebarHidden={isActionsCollapsed}
+          orientation='horizontal'
+          sidebarIsFirst
+          settingName='actionListSidebar'
+          main={<div className='vbox workbench-preview-with-review'>
+            {isActionsCollapsed && <div className='workbench-show-actions'><ToolbarButton icon='layout-sidebar-left' title='Show actions' onClick={() => setIsActionsCollapsed(false)} /></div>}
+            <div className='vbox workbench-preview'>
+              <SnapshotTabsView
+                action={activeAction}
+                model={model}
+                sdkLanguage={sdkLanguage}
+                testIdAttributeName={model?.testIdAttributeName || 'data-testid'}
+                isInspecting={isInspecting}
+                setIsInspecting={setIsInspecting}
+                highlightedElement={highlightedElement}
+                setHighlightedElement={elementPicked}
+                playback={playback}
+                isFullscreen={isFullscreen}
+                onToggleFullscreen={onToggleFullscreen} />
+            </div>
+            <ReviewPane action={activeAction} model={model} onOpenReviews={() => selectPropertiesTab('reviews')} />
+          </div>}
+          sidebar={
+            <TabbedPane
+              tabs={[actionsTab, metadataTab]}
+              rightToolbar={[actionsFilterWithCount, <ToolbarButton key='hide-actions' icon='layout-sidebar-left-off' title='Hide actions' onClick={() => setIsActionsCollapsed(true)} />]}
+              selectedTab={selectedNavigatorTab}
+              setSelectedTab={setSelectedNavigatorTab}
+            />
+          }
+        />
+        {isPropertiesCollapsed && !isFullscreen && <div className='workbench-show-properties'><ToolbarButton icon='chevron-up' title='Show panel' onClick={() => setIsPropertiesCollapsed(false)} /></div>}
+      </div>}
       sidebar={<TabbedPane
         tabs={tabs}
         selectedTab={selectedPropertiesTab}
         setSelectedTab={selectPropertiesTab}
         rightToolbar={[
+          <ToolbarButton key='hide-panel' title='Hide panel' icon={sidebarLocation === 'bottom' ? 'chevron-down' : 'chevron-right'} onClick={() => setIsPropertiesCollapsed(true)} />,
           sidebarLocation === 'bottom' ?
             <ToolbarButton title='Dock to right' icon='layout-sidebar-right-off' onClick={() => {
               setSidebarLocation('right');
