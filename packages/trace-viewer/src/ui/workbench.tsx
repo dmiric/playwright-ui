@@ -33,6 +33,8 @@ import { usePlayback, PlaybackScrubber } from './playbackControl';
 import { MetadataView } from './metadataView';
 import { AttachmentsTab } from './attachmentsTab';
 import { AnnotationsTab } from './annotationsTab';
+import { ReviewPane } from './reviewPane';
+import { ReviewsTab } from './reviewsTab';
 import type { Boundaries } from './geometry';
 import { InspectorTab } from './inspectorTab';
 import { ToolbarButton } from '@web/components/toolbarButton';
@@ -312,6 +314,12 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
     tabs.push(annotationsTab);
   }
 
+  tabs.push({
+    id: 'reviews',
+    title: 'Reviews',
+    render: () => <ReviewsTab />,
+  });
+
   if (showSourcesFirst) {
     const sourceTabIndex = tabs.indexOf(sourceTab);
     tabs.splice(sourceTabIndex, 1);
@@ -394,18 +402,23 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
         orientation='horizontal'
         sidebarIsFirst
         settingName='actionListSidebar'
-        main={<SnapshotTabsView
-          action={activeAction}
-          model={model}
-          sdkLanguage={sdkLanguage}
-          testIdAttributeName={model?.testIdAttributeName || 'data-testid'}
-          isInspecting={isInspecting}
-          setIsInspecting={setIsInspecting}
-          highlightedElement={highlightedElement}
-          setHighlightedElement={elementPicked}
-          playback={playback}
-          isFullscreen={isFullscreen}
-          onToggleFullscreen={onToggleFullscreen} />}
+        main={<div className='vbox workbench-preview-with-review'>
+          <div className='vbox workbench-preview'>
+            <SnapshotTabsView
+              action={activeAction}
+              model={model}
+              sdkLanguage={sdkLanguage}
+              testIdAttributeName={model?.testIdAttributeName || 'data-testid'}
+              isInspecting={isInspecting}
+              setIsInspecting={setIsInspecting}
+              highlightedElement={highlightedElement}
+              setHighlightedElement={elementPicked}
+              playback={playback}
+              isFullscreen={isFullscreen}
+              onToggleFullscreen={onToggleFullscreen} />
+          </div>
+          <ReviewPane action={activeAction} model={model} onOpenReviews={() => selectPropertiesTab('reviews')} />
+        </div>}
         sidebar={
           <TabbedPane
             tabs={[actionsTab, metadataTab]}

@@ -1,0 +1,179 @@
+.review-pane {
+  flex: none;
+  border-top: 1px solid var(--vscode-panel-border);
+  background: var(--vscode-panel-background, var(--vscode-sideBar-background));
+  color: var(--vscode-foreground);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.review-pane.expanded {
+  height: 190px;
+}
+
+.review-pane.collapsed {
+  height: 30px;
+}
+
+.review-pane-header {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  flex: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.review-pane-header .codicon {
+  color: var(--vscode-descriptionForeground);
+}
+
+.review-pane-title {
+  font-weight: 600;
+}
+
+.review-pane-summary {
+  color: var(--vscode-descriptionForeground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.review-pane-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 8px 8px;
+  min-height: 0;
+  flex: 1;
+}
+
+.review-target {
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.review-target a {
+  color: var(--vscode-textLink-foreground);
+}
+
+.review-observation {
+  flex: 1;
+  min-height: 54px;
+  resize: vertical;
+  box-sizing: border-box;
+  padding: 5px 7px;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
+  outline: none;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: var(--vscode-editor-font-size, 12px);
+}
+
+.review-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.review-save {
+  height: 24px;
+  padding: 0 10px;
+  border: none;
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+  cursor: pointer;
+}
+
+.review-save:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.review-status {
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+}
+
+.review-empty {
+  color: var(--vscode-descriptionForeground);
+  padding: 12px 0;
+}
+
+.workbench-preview-with-review {
+  height: 100%;
+  min-height: 0;
+}
+
+.workbench-preview-with-review > .workbench-preview {
+  flex: 1;
+  min-height: 0;
+}
+
+.reviews-tab {
+  height: 100%;
+  overflow: auto;
+  padding: 8px 12px;
+  box-sizing: border-box;
+}
+
+.reviews-tab-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.reviews-tab-title {
+  font-weight: 600;
+}
+
+.reviews-tab-status {
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+}
+
+.review-row {
+  border-bottom: 1px solid var(--vscode-panel-border);
+  padding: 8px 0;
+}
+
+.review-row-meta {
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.review-row-url {
+  color: var(--vscode-textLink-foreground);
+}
+
+.review-row-observation {
+  white-space: pre-wrap;
+  margin: 4px 0;
+}
+
+.review-row-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.review-row-open {
+  color: var(--vscode-editorWarning-foreground, #d98b0b);
+  font-size: 11px;
+}
+
+.review-row-resolved {
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+}

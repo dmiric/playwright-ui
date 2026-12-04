@@ -42,6 +42,7 @@ export type QaStepMark = QaTestMark;
 export type QaStateData = {
   tests: Map<string, QaTestMark>;
   steps: Map<string, QaStepMark>;
+  urls: Map<string, string>;
 };
 
 type ParsedStep = {
@@ -79,6 +80,23 @@ export function findQaStepMark(state: QaStateData, modelTitle: string, stepTitle
   return undefined;
 }
 
+export function findQaStepUrl(state: QaStateData | undefined, modelTitle: string, stepTitle: string): string | undefined {
+  if (!state)
+    return undefined;
+  const exact = state.urls.get(`${modelTitle}::${stepTitle}`);
+  if (exact)
+    return exact;
+  for (const [key, url] of state.urls) {
+    const index = key.lastIndexOf('::');
+    if (index === -1 || key.slice(index + 2) !== stepTitle)
+      continue;
+    const testTitle = key.slice(0, index);
+    if (modelTitle === testTitle || modelTitle.endsWith('› ' + testTitle) || modelTitle.includes(testTitle))
+      return url;
+  }
+  return undefined;
+}
+
 export async function loadQaState(): Promise<QaStateData> {
   const opened = readJson<Record<string, string>>('qa.opened', {});
   const previous = readJson<{ tests: string[], steps: string[] } | undefined>('qa.index', undefined);
@@ -90,6 +108,7 @@ export async function loadQaState(): Promise<QaStateData> {
   const fallbackTime = manifest?.updatedAt;
   const tests = new Map<string, QaTestMark>();
   const steps = new Map<string, QaStepMark>();
+  const urls = new Map<string, string>();
   const previousTests = new Set(previous?.tests ?? []);
   const previousSteps = new Set(previous?.steps ?? []);
   const currentTests: string[] = [];
@@ -105,6 +124,8 @@ export async function loadQaState(): Promise<QaStateData> {
     for (const step of test.steps.values()) {
       const stepKey = `${test.title}::${step.title}`;
       currentSteps.push(stepKey);
+      if (step.url)
+        urls.set(stepKey, step.url);
       const openedAt = opened[`step:${stepKey}`];
       const stepChange = newestChange(changes, change => {
         return !!change.routes?.some(route => step.url && routeMatches(route, step.url))
@@ -130,7 +151,7 @@ export async function loadQaState(): Promise<QaStateData> {
   }
 
   writeJson('qa.index', { tests: currentTests, steps: currentSteps });
-  return { tests, steps };
+  return { tests, steps, urls };
 }
 
 export function markQaOpened(kind: 'test' | 'step', key: string, state: QaStateData): QaStateData {
@@ -140,6 +161,7 @@ export function markQaOpened(kind: 'test' | 'step', key: string, state: QaStateD
   const next: QaStateData = {
     tests: new Map(state.tests),
     steps: new Map(state.steps),
+    urls: new Map(state.urls),
   };
   const map = kind === 'test' ? next.tests : next.steps;
   const mark = map.get(key);

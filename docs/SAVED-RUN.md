@@ -1,6 +1,6 @@
 # Saved runs in UI mode
 
-Date: 30 Nov 2026. Status: **implemented in UI build 1.63.0-jh.17**.
+Date: 30 Nov 2026. Status: **implemented in UI build 1.63.0-jh.18**.
 
 ## In plain terms
 

@@ -1,0 +1,66 @@
+/**
+ * Copyright (c) Junior Hub contributors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+import * as React from 'react';
+import { fetchReviews, resolveReview, reviewsChangedEvent, type Review } from './review';
+
+export const ReviewsTab: React.FunctionComponent = () => {
+  const [reviews, setReviews] = React.useState<Review[]>([]);
+  const [status, setStatus] = React.useState('Loading…');
+
+  const reload = React.useCallback(async () => {
+    try {
+      const next = await fetchReviews();
+      setReviews(next);
+      setStatus(`${next.filter(review => review.status === 'open').length} open · ${next.length} total`);
+    } catch (e) {
+      setStatus('Review service unavailable');
+    }
+  }, []);
+
+  React.useEffect(() => {
+    void reload();
+    const listener = () => void reload();
+    window.addEventListener(reviewsChangedEvent, listener);
+    return () => window.removeEventListener(reviewsChangedEvent, listener);
+  }, [reload]);
+
+  return <div className='reviews-tab'>
+    <div className='reviews-tab-header'>
+      <span className='reviews-tab-title'>Review ledger</span>
+      <span className='reviews-tab-status'>{status}</span>
+    </div>
+    {reviews.length === 0 && status !== 'Loading…' && <div className='reviews-tab-status'>No observations yet.</div>}
+    {reviews.map(review => <div className='review-row' key={review.id}>
+      <div className='review-row-meta'>
+        <span className='review-row-url'>{review.url || 'no page URL'}</span>
+        <span>{review.actionKey}</span>
+      </div>
+      <div className='review-row-observation'>{review.observation}</div>
+      <div className='review-row-actions'>
+        {review.status === 'open' ? <span className='review-row-open'>open</span> : <span className='review-row-resolved'>resolved</span>}
+        {review.status === 'open' && <button className='review-save' onClick={async () => {
+          try {
+            await resolveReview(review.id);
+            await reload();
+          } catch {
+            setStatus('Could not resolve review');
+          }
+        }}>Resolve</button>}
+      </div>
+    </div>)}
+  </div>;
+};

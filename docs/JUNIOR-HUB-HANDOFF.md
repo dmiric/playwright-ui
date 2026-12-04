@@ -9,13 +9,13 @@ not changed here. Apply the update below in a Junior Hub session.
 
 | | |
 |---|---|
-| UI tag | `ui-v1.63.0-jh.17` |
-| UI commit | `aa29259` |
+| UI tag | `ui-v1.63.0-jh.18` |
+| UI commit | `PENDING` |
 | Playwright | `1.63.0` |
 | Artifact | `dist/playwright-ui/1.63.0/` |
 | Current Junior Hub vendor | `1.63.0-jh.9` (check `apps/site/vendor/playwright-ui/1.63.0/manifest.json`) |
 
-jh.17 includes the saved tree preload; tagged tests and their results appear
+jh.18 includes the saved tree preload; tagged tests and their results appear
 before live discovery finishes. See [SAVED-RUN.md](SAVED-RUN.md).
 
 ## Update steps
@@ -44,7 +44,7 @@ If the artifact directory is missing, rebuild it in the UI fork:
 ```bash
 cd /home/node/work/playwright-ui
 git fetch --tags
-git checkout ui-v1.63.0-jh.17
+git checkout ui-v1.63.0-jh.18
 ./scripts/package-trace-viewer.sh
 ```
 
@@ -120,6 +120,24 @@ The normal UI asset sync must preserve three preload files:
 preservation map in `scripts/sync-pw-ui.mjs` to include all three.
 
 See [QA-MARKS.md](QA-MARKS.md) for the CLI, ledger and match rules.
+
+## Review observations
+
+The preview drawer writes observations to a local review ledger. Start the
+service from the app directory:
+
+```bash
+cd /home/node/work/juniorhub/apps/site
+node /home/node/work/playwright-ui/scripts/qa-review-server.mjs \
+  --file qa/reviews.json --port 4310
+```
+
+The UI defaults to `http://127.0.0.1:4310`. The service is local and has no
+authentication. The agent reads `qa/reviews.json`; resolving an entry uses
+`PATCH /reviews/:id`.
+
+The review UI uses the `_qa` step attachment for the page URL. It also works
+without a URL; the action key remains.
 
 ## Full-page screenshots
 

@@ -1,0 +1,86 @@
+# Page review observations
+
+Date: 4 Dec 2026. Status: **implemented in UI build 1.63.0-jh.18**.
+
+## In plain terms
+
+Select an action, write what is wrong on that page, and save. The observation
+goes to a ledger file and appears in the Reviews tab. The text area clears after
+a successful save. The review is attached to the action, not just the test.
+
+![Review drawer and Reviews tab](../m0/screenshot-reviews.png)
+
+## UI
+
+A review drawer sits at the bottom of the preview pane:
+
+- expanded height: 190px; the preview gets the rest;
+- minimise button at the right;
+- collapsed: one 30px line with an maximise button in the same place;
+- draft kept per action;
+- `Ctrl+Enter` / `Cmd+Enter` saves;
+- after a successful save the text area is empty and the drawer stays open.
+
+The **Reviews** tab next to **Annotations** shows the whole ledger, with open and
+resolved entries. **All reviews** in the drawer switches to that tab.
+
+The drawer and tab use the selected action. The URL comes from the journey
+step's `_qa` attachment; a child action inherits the parent step's URL. If no URL
+is recorded the entry still saves with an empty URL and the action key remains
+the lookup reference.
+
+## Service
+
+Start the local review service from the app directory:
+
+```bash
+cd /home/node/work/juniorhub/apps/site
+node /home/node/work/playwright-ui/scripts/qa-review-server.mjs \
+  --file qa/reviews.json --port 4310
+```
+
+The UI calls `http://127.0.0.1:4310/reviews` by default. The service is local
+and has no authentication; do not expose it on a public interface.
+
+Endpoints:
+
+- `GET /reviews` — full ledger;
+- `POST /reviews` — append observation;
+- `PATCH /reviews/:id` — resolve or add an agent note.
+
+The file is written atomically.
+
+## Ledger
+
+```json
+{
+  "version": 1,
+  "reviews": [
+    {
+      "id": "2026-12-04-09-22-10-the-heading-needs-a-clearer-next-step",
+      "createdAt": "2026-12-04T09:22:10Z",
+      "testTitle": "apply-and-confirm.e2e.spec.ts › applies and gets a confirmed seat",
+      "stepTitle": "Opens the login page",
+      "actionTitle": "Opens the login page",
+      "actionKey": "...::Opens the login page::Opens the login page",
+      "url": "http://localhost:3100/en/login?...",
+      "observation": "The heading needs a clearer next step.",
+      "status": "open",
+      "resolvedAt": null,
+      "agentNote": null
+    }
+  ]
+}
+```
+
+The agent can read `qa/reviews.json` directly. Resolve an entry after changing
+the page, optionally with an `agentNote`.
+
+## Limits
+
+- Reviews are per action; the test tree does not show a review count yet.
+- The URL is only as good as the `_qa` attachment in the journey.
+- The service and ledger are local development tools; they are not part of a
+  production deployment.
+- The drawer and tab can be used with the change markers from
+  [QA-MARKS.md](QA-MARKS.md), but the two ledgers are separate.
