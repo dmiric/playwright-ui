@@ -103,7 +103,10 @@ const server = http.createServer(async (request, response) => {
     return;
   }
   try {
-    if (request.method === 'GET' && url.pathname === '/reviews') {
+    let pathname = url.pathname;
+    if (pathname === '/qa' || pathname.startsWith('/qa/'))
+      pathname = pathname.slice(3) || '/';
+    if (request.method === 'GET' && pathname === '/reviews') {
       const reviews = listReviews(db, {
         status: url.searchParams.get('status') ?? undefined,
         open: url.searchParams.get('open') === '1',
@@ -113,7 +116,7 @@ const server = http.createServer(async (request, response) => {
       json(response, 200, { version: 1, reviews });
       return;
     }
-    if (request.method === 'POST' && url.pathname === '/reviews') {
+    if (request.method === 'POST' && pathname === '/reviews') {
       const body = await readBody(request);
       if (!body.observation || !body.actionKey) {
         json(response, 400, { error: 'observation and actionKey are required' });
@@ -122,37 +125,37 @@ const server = http.createServer(async (request, response) => {
       json(response, 201, appendReview(db, body));
       return;
     }
-    if (request.method === 'PATCH' && url.pathname.startsWith('/reviews/')) {
-      const id = decodeURIComponent(url.pathname.slice('/reviews/'.length));
+    if (request.method === 'PATCH' && pathname.startsWith('/reviews/')) {
+      const id = decodeURIComponent(pathname.slice('/reviews/'.length));
       json(response, 200, updateReview(db, id, await readBody(request)));
       return;
     }
-    if (request.method === 'GET' && url.pathname === '/changes') {
+    if (request.method === 'GET' && pathname === '/changes') {
       json(response, 200, { version: 1, changes: listChanges(db, { status: url.searchParams.get('status') ?? undefined }) });
       return;
     }
-    if (request.method === 'POST' && url.pathname === '/changes') {
+    if (request.method === 'POST' && pathname === '/changes') {
       json(response, 201, appendChange(db, await readBody(request)));
       return;
     }
-    if (request.method === 'PATCH' && url.pathname.startsWith('/changes/')) {
-      const id = decodeURIComponent(url.pathname.slice('/changes/'.length));
+    if (request.method === 'PATCH' && pathname.startsWith('/changes/')) {
+      const id = decodeURIComponent(pathname.slice('/changes/'.length));
       json(response, 200, resolveChange(db, id));
       return;
     }
-    if (request.method === 'GET' && url.pathname === '/coverage') {
+    if (request.method === 'GET' && pathname === '/coverage') {
       json(response, 200, coverage(db));
       return;
     }
-    if (request.method === 'GET' && url.pathname === '/diffs') {
+    if (request.method === 'GET' && pathname === '/diffs') {
       json(response, 200, { diffs: visualDiffs(db) });
       return;
     }
-    if (request.method === 'GET' && url.pathname === '/actions') {
+    if (request.method === 'GET' && pathname === '/actions') {
       json(response, 200, { actions: listActions(db, url.searchParams.get('runId') ?? undefined) });
       return;
     }
-    if (request.method === 'POST' && url.pathname === '/runs') {
+    if (request.method === 'POST' && pathname === '/runs') {
       const body = await readBody(request);
       json(response, 201, { id: recordRun(db, body) });
       return;

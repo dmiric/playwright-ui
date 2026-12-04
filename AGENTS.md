@@ -89,7 +89,7 @@ from the output. M3 has started: the snapshot toolbar has a full screen toggle t
 test sidebar, timeline and properties pane while keeping the actions list and
 preview. See [docs/M3-FULLSCREEN.md](docs/M3-FULLSCREEN.md).
 
-The latest UI build is `ui-v1.63.0-jh.28`: setup API calls are hidden by
+The latest UI build is `ui-v1.63.0-jh.29`: setup API calls are hidden by
 default, the Actions tree toggles on a second click with one open branch, and
 image attachments have copy/download buttons in both the Attachments tab and
 the Actions row. The test tree opens expanded, groups by role tag and does not scroll on

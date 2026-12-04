@@ -63,9 +63,24 @@ export type Coverage = {
 
 export function reviewEndpoint(): string {
   try {
-    return localStorage.getItem('qa.reviewEndpoint') || 'http://127.0.0.1:4310';
+    const configured = localStorage.getItem('qa.reviewEndpoint');
+    if (configured)
+      return configured;
   } catch {
-    return 'http://127.0.0.1:4310';
+  }
+  const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if (location.protocol === 'https:' && !local)
+    return location.origin + '/qa';
+  return 'http://127.0.0.1:4310';
+}
+
+export function setReviewEndpoint(value: string) {
+  try {
+    if (value.trim())
+      localStorage.setItem('qa.reviewEndpoint', value.trim());
+    else
+      localStorage.removeItem('qa.reviewEndpoint');
+  } catch {
   }
 }
 

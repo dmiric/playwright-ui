@@ -1,6 +1,6 @@
 # Page review observations
 
-Date: 4 Dec 2026. Status: **implemented in UI builds 1.63.0-jh.18 through 1.63.0-jh.23**.
+Date: 4 Dec 2026. Status: **implemented in UI builds 1.63.0-jh.18 through 1.63.0-jh.29**.
 
 ## In plain terms
 
@@ -42,11 +42,13 @@ Start the local review service from the app directory:
 ```bash
 cd /home/node/work/juniorhub/apps/site
 node /home/node/work/playwright-ui/scripts/qa-review-server.mjs \
-  --db qa/qa.db --port 4310
+  --db qa/qa.db --host 0.0.0.0 --port 4310
 ```
 
-The UI calls `http://127.0.0.1:4310/reviews` by default. The service is local
-and has no authentication; do not expose it on a public interface.
+On desktop/localhost the UI calls `http://127.0.0.1:4310`. On an HTTPS phone
+origin it calls the same-origin `/qa` path. If `/qa` is not proxied, use the
+**Review service URL** field that appears when the service is unavailable, or
+set `localStorage['qa.reviewEndpoint']` to the HTTPS service URL.
 
 Endpoints:
 
@@ -93,6 +95,20 @@ The statuses are `open`, `acknowledged`, `fixed`, `verified` and `wontfix`.
 The reviewer verifies; the agent fixes.
 
 See [QA-DATA.md](QA-DATA.md) for the schema, evidence, links and coverage.
+
+## Phone HTTPS
+
+The phone page cannot call `http://127.0.0.1:4310`: that is the phone itself, and
+an HTTPS page cannot fetch insecure HTTP. Expose the service through the same
+Tailscale HTTPS origin, for example by proxying `/qa` to the review service:
+
+```text
+https://<host>.<tailnet>.ts.net/qa/reviews  ->  http://<container>:4310/reviews
+```
+
+The service accepts both `/reviews` and `/qa/reviews`. When the service is not
+reachable, the Reviews tab shows a **Review service URL** field; enter the full
+HTTPS service URL and press **Use**.
 
 ## Limits
 

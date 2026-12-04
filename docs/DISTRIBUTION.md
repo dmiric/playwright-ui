@@ -1,6 +1,6 @@
 # Getting the forked UI into Junior Hub
 
-Status: **UI artifact jh.28 ready for the Junior Hub handoff** (29 Nov 2026, UI commit `c178899`).
+Status: **UI artifact jh.29 ready for the Junior Hub handoff** (29 Nov 2026, UI commit `c178899`).
 The sections below are the contract that was built.
 
 The UI fork is only useful to Junior Hub if a forker can clone Junior Hub,
@@ -17,7 +17,7 @@ pair can fail at runtime with no useful error.
 Two things therefore have to be pinned together:
 
 1. `@playwright/test` / `playwright-core` in Junior Hub (currently `1.63.0`).
-2. The built UI assets (currently `ui-v1.63.0-jh.28` from `dmiric/playwright-ui`).
+2. The built UI assets (currently `ui-v1.63.0-jh.29` from `dmiric/playwright-ui`).
 
 ## Options
 
@@ -65,9 +65,9 @@ apps/site/vendor/playwright-ui/1.63.0/
 ```json
 {
   "playwright": "1.63.0",
-  "ui": "1.63.0-jh.28",
+  "ui": "1.63.0-jh.29",
   "source": "https://github.com/dmiric/playwright-ui",
-  "commit": "5449b23",
+  "commit": "PENDING",
   "files": 19
 }
 ```
@@ -183,7 +183,7 @@ snapshot in Junior Hub. Do not edit
 
 `PW_UI_SOURCE` and `vendor-pw-ui.mjs` are implemented. The packager is
 `scripts/package-trace-viewer.sh` in this fork; the current snapshot is
-`ui-v1.63.0-jh.28`.
+`ui-v1.63.0-jh.29`.
 
 ### Versioning
 

@@ -1,6 +1,6 @@
 # Mobile UI layout
 
-Date: 4 Dec 2026. Status: **implemented in UI build 1.63.0-jh.28**.
+Date: 4 Dec 2026. Status: **implemented in UI build 1.63.0-jh.29**.
 
 ## In plain terms
 
