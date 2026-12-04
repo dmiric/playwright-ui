@@ -25,9 +25,18 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { openQaDb, recordRun } from './qa-db.mjs';
 
 const cwd = process.cwd();
-const extraArgs = process.argv.slice(2);
+const extraArgs = [];
+let qaDbFile = path.join(cwd, 'qa', 'qa.db');
+for (let i = 2; i < process.argv.length; ++i) {
+  if (process.argv[i] === '--qa-db') {
+    qaDbFile = path.resolve(process.argv[++i]);
+    continue;
+  }
+  extraArgs.push(process.argv[i]);
+}
 if (!extraArgs.some(arg => arg === '--grep' || arg.startsWith('--grep=')))
   console.warn('save-ui-run: no --grep given, so every test will be saved.');
 
@@ -113,7 +122,93 @@ if (fs.existsSync(qaChanges))
 else
   fs.rmSync(qaChangesTarget, { force: true });
 
+try {
+  const run = buildQaRun(messages);
+  recordRun(openQaDb(qaDbFile), run);
+  console.log(`save-ui-run: indexed ${run.actions.length} actions in ${qaDbFile}`);
+} catch (error) {
+  console.warn('save-ui-run: could not index actions: ' + (error instanceof Error ? error.message : String(error)));
+}
+
 fs.rmSync(blobDir, { recursive: true, force: true });
+
+function buildQaRun(messages) {
+  const tests = new Map();
+  const testsById = new Map();
+  const stepsByTest = new Map();
+  const visitSuite = suite => {
+    for (const entry of suite.entries || []) {
+      if (entry.testId) {
+        const file = entry.location?.file ?? '';
+        const key = `${file}::${entry.title}`;
+        const displayTitle = `${file}:${entry.location?.line ?? 0} › ${entry.title}`;
+        tests.set(key, { key, title: entry.title, displayTitle, file, tags: entry.tags ?? [] });
+        testsById.set(entry.testId, key);
+      } else {
+        visitSuite(entry);
+      }
+    }
+  };
+  for (const message of messages) {
+    if (message.method === 'onProject') {
+      for (const suite of message.params.project.suites || [])
+        visitSuite(suite);
+    }
+  }
+  for (const message of messages) {
+    if (message.method === 'onStepBegin') {
+      const key = testsById.get(message.params.testId);
+      if (!key)
+        continue;
+      let steps = stepsByTest.get(key);
+      if (!steps) {
+        steps = [];
+        stepsByTest.set(key, steps);
+      }
+      steps.push({ title: message.params.step.title, url: '' });
+    }
+  }
+  for (const message of messages) {
+    if (message.method !== 'onAttach')
+      continue;
+    const key = testsById.get(message.params.testId);
+    const steps = stepsByTest.get(key);
+    if (!steps)
+      continue;
+    for (const attachment of message.params.attachments || []) {
+      if (attachment.name !== '_qa' || !attachment.base64)
+        continue;
+      try {
+        const body = JSON.parse(Buffer.from(attachment.base64, 'base64').toString());
+        const step = steps.find(step => step.title === body.step);
+        if (step && body.url)
+          step.url = body.url;
+      } catch {
+      }
+    }
+  }
+  const actions = [];
+  for (const [key, steps] of stepsByTest) {
+    const test = tests.get(key);
+    if (!test)
+      continue;
+    for (const step of steps) {
+      const actionKey = `${test.displayTitle}::${step.title}::${step.title}`;
+      actions.push({
+        testKey: key,
+        testTitle: test.displayTitle,
+        file: test.file,
+        stepTitle: step.title,
+        actionTitle: step.title,
+        actionKey,
+        url: step.url,
+        route: '',
+      });
+    }
+  }
+  return { id: `saved-${Date.now()}`, tags: [...new Set([...tests.values()].flatMap(test => test.tags))], actions };
+}
+
 console.log(`save-ui-run: saved ${messages.length} events${testsFailed ? ' (tests failed)' : ''}`);
 console.log(`save-ui-run: resources ${outputDir}`);
 console.log(`save-ui-run: preload ${savedRunFile}`);

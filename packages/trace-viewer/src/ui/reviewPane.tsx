@@ -77,7 +77,21 @@ export const ReviewPane: React.FunctionComponent<{
     setSaving(true);
     setStatus('Saving…');
     try {
-      await saveReview({ testTitle, stepTitle, actionTitle: action.title ?? '', actionKey, url, observation: observation.trim(), severity });
+      await saveReview({
+        testTitle,
+        stepTitle,
+        actionTitle: action.title ?? '',
+        actionKey,
+        url,
+        observation: observation.trim(),
+        severity,
+        evidence: {
+          traceUri: model?.traceUri,
+          callId: action.callId,
+          stepTitle,
+          attachments: action.attachments?.map(attachment => ({ name: attachment.name, contentType: attachment.contentType })) ?? [],
+        },
+      });
       updateDraft('');
       setStatus('Saved');
       window.dispatchEvent(new Event(reviewsChangedEvent));

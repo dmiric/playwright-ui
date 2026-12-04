@@ -105,6 +105,7 @@ export function appendChange(db, change) {
     VALUES (?, ?, ?, ?, ?, ?, ?)`)
       .run(id, change.createdAt || now, now, change.summary, json(change.routes), json(change.tests), json(change.actions));
   exportChanges(db);
+  reopenReviewsForChange(db, id);
   return getChange(db, id);
 }
 
@@ -132,10 +133,11 @@ export function resolveChange(db, id) {
 export function appendReview(db, input) {
   const now = new Date().toISOString();
   const id = `${now.slice(0, 19).replace(/[:T]/g, '-')}-${slug(input.observation)}`;
+  const changeId = input.changeId ?? findChangeForReview(db, input)?.id ?? null;
   db.prepare(`INSERT INTO reviews
     (id, created_at, change_id, test_title, step_title, action_title, action_key, url, route, observation, severity, status, evidence)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)`)
-      .run(id, now, input.changeId ?? null, input.testTitle ?? '', input.stepTitle ?? '', input.actionTitle ?? '', input.actionKey, input.url ?? '', input.route ?? '', input.observation, input.severity ?? 'normal', json(input.evidence ?? {}, {}));
+      .run(id, now, changeId, input.testTitle ?? '', input.stepTitle ?? '', input.actionTitle ?? '', input.actionKey, input.url ?? '', input.route ?? '', input.observation, input.severity ?? 'normal', json(input.evidence ?? {}, {}));
   addReviewEvent(db, id, 'open', null);
   exportReviews(db);
   return getReview(db, id);
@@ -179,8 +181,8 @@ export function updateReview(db, id, patch) {
   if (!reviewStatuses.includes(status))
     throw new Error(`Unknown review status ${status}`);
   const now = new Date().toISOString();
-  const resolvedAt = status === 'verified' || status === 'wontfix' ? review.resolvedAt ?? now : review.resolvedAt;
-  const verifiedAt = status === 'verified' ? review.verifiedAt ?? now : review.verifiedAt;
+  const resolvedAt = status === 'open' ? null : status === 'verified' || status === 'wontfix' ? review.resolvedAt ?? now : review.resolvedAt;
+  const verifiedAt = status === 'open' ? null : status === 'verified' ? review.verifiedAt ?? now : review.verifiedAt;
   db.prepare(`UPDATE reviews SET status = ?, resolved_at = ?, verified_at = ?,
     agent_note = ?, commit_sha = ?, evidence = ? WHERE id = ?`)
       .run(status, resolvedAt, verifiedAt, patch.agentNote ?? review.agentNote ?? null, patch.commit ?? review.commit ?? null, json(patch.evidence ?? review.evidence ?? {}, {}), id);
@@ -216,7 +218,7 @@ export function coverage(db) {
   const changes = listChanges(db, { status: 'open' });
   const actions = db.prepare('SELECT * FROM actions').all();
   const reviews = listReviews(db);
-  const actionKeys = new Set(actions.map(row => row.action_key));
+  const actionKeys = new Set(actions.map(row => normalizeActionKey(row.action_key)));
   const changedRoutes = [];
   for (const change of changes) {
     for (const route of change.routes) {
@@ -226,7 +228,7 @@ export function coverage(db) {
   }
   return {
     changedRoutes,
-    orphanReviews: reviews.filter(review => !actionKeys.has(review.actionKey)).map(review => review.id),
+    orphanReviews: reviews.filter(review => !actionKeys.has(normalizeActionKey(review.actionKey))).map(review => review.id),
   };
 }
 
@@ -240,6 +242,33 @@ export function exportReviews(db, file = db.__qaFile ?? defaultDbPath()) {
   const target = path.join(path.dirname(file), 'reviews.json');
   const reviews = listReviews(db);
   fs.writeFileSync(target, JSON.stringify({ version: 1, reviews }, null, 2) + '\n');
+}
+
+function findChangeForReview(db, input) {
+  return listChanges(db, { status: 'open' }).find(change => {
+    if (change.actions?.some(action => action === input.actionTitle || action === input.actionKey))
+      return true;
+    if (change.tests?.some(test => test === input.testTitle || test === input.actionKey))
+      return true;
+    if (change.routes?.some(route => routeMatches(route, input.url || input.route || '')))
+      return true;
+    return false;
+  });
+}
+
+function reopenReviewsForChange(db, changeId) {
+  const change = getChange(db, changeId);
+  if (!change)
+    return;
+  for (const review of listReviews(db)) {
+    if (review.status === 'open')
+      continue;
+    const matches = change.actions?.some(action => action === review.actionTitle || action === review.actionKey)
+      || change.tests?.some(test => test === review.testTitle || test === review.actionKey)
+      || change.routes?.some(route => routeMatches(route, review.url || review.route || ''));
+    if (matches)
+      updateReview(db, review.id, { status: 'open', agentNote: review.agentNote ?? undefined });
+  }
 }
 
 function addReviewEvent(db, id, status, note) {
@@ -324,6 +353,14 @@ function parse(value) {
 
 function slug(text) {
   return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'item';
+}
+
+function normalizeActionKey(key) {
+  const parts = String(key).split('::');
+  if (parts.length < 3)
+    return key;
+  const testTitle = parts[0].split('› ').pop();
+  return `${testTitle}::${parts.slice(1).join('::')}`;
 }
 
 function routeMatches(pattern, url) {

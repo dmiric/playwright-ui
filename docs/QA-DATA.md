@@ -1,6 +1,6 @@
 # QA data and review lifecycle
 
-Date: 4 Dec 2026. Status: **SQLite foundation in UI build 1.63.0-jh.19**.
+Date: 4 Dec 2026. Status: **SQLite foundation and coverage in UI build 1.63.0-jh.20**.
 
 ## In plain terms
 
@@ -67,10 +67,25 @@ node scripts/qa-review.mjs --db qa/qa.db --verify <id>
 The reviewer uses the UI to verify. The agent uses `--fix` and leaves a note and
 commit. A fix is not complete until the reviewer verifies it.
 
+## Change links and evidence
+
+A new review is linked to the newest matching change by route, action or test.
+When a later change matches an existing review, that review is reopened and its
+verification timestamp is cleared. The review keeps its evidence and agent note
+history.
+
+Evidence is stored as JSON on the review: trace URI, action call id, step title
+and attachment names. The agent can open the trace from the evidence.
+
 ## Coverage
 
 `GET /coverage` reports changed routes with no indexed action and reviews whose
-action key no longer exists in any run. The next phase puts this in the UI.
+action key no longer exists in any run. The Reviews tab shows both under
+*Changes without journey coverage* and *Reviews whose action is gone*.
+
+The save command now indexes saved-run steps and `_qa` URLs into the `actions`
+table (`save-ui-run.mjs --qa-db qa/qa.db`). Coverage therefore uses actual saved
+runs rather than manifest guesses.
 
 ## Limits
 

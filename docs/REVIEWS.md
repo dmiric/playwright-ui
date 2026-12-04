@@ -1,6 +1,6 @@
 # Page review observations
 
-Date: 4 Dec 2026. Status: **implemented in UI builds 1.63.0-jh.18 and 1.63.0-jh.19**.
+Date: 4 Dec 2026. Status: **implemented in UI builds 1.63.0-jh.18 through 1.63.0-jh.20**.
 
 ## In plain terms
 
@@ -86,7 +86,7 @@ node scripts/qa-review.mjs --db qa/qa.db --fix <id> --note "Changed the heading"
 The statuses are `open`, `acknowledged`, `fixed`, `verified` and `wontfix`.
 The reviewer verifies; the agent fixes.
 
-See [QA-DATA.md](QA-DATA.md) for the schema and coverage endpoint.
+See [QA-DATA.md](QA-DATA.md) for the schema, evidence, links and coverage.
 
 ## Limits
 

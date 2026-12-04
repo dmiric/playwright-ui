@@ -15,16 +15,18 @@
  */
 
 import * as React from 'react';
-import { fetchReviews, resolveReview, reviewsChangedEvent, type Review } from './review';
+import { fetchCoverage, fetchReviews, resolveReview, reviewsChangedEvent, type Coverage, type Review } from './review';
 
 export const ReviewsTab: React.FunctionComponent = () => {
   const [reviews, setReviews] = React.useState<Review[]>([]);
   const [status, setStatus] = React.useState('Loading…');
+  const [coverage, setCoverage] = React.useState<Coverage | undefined>();
 
   const reload = React.useCallback(async () => {
     try {
-      const next = await fetchReviews();
+      const [next, nextCoverage] = await Promise.all([fetchReviews(), fetchCoverage()]);
       setReviews(next);
+      setCoverage(nextCoverage);
       setStatus(`${next.filter(review => review.status !== 'verified' && review.status !== 'wontfix').length} open · ${next.length} total`);
     } catch (e) {
       setStatus('Review service unavailable');
@@ -44,10 +46,19 @@ export const ReviewsTab: React.FunctionComponent = () => {
       <span className='reviews-tab-status'>{status}</span>
     </div>
     {reviews.length === 0 && status !== 'Loading…' && <div className='reviews-tab-status'>No observations yet.</div>}
+    {coverage?.changedRoutes.some(route => !route.covered) && <div className='reviews-coverage'>
+      <div className='reviews-tab-title'>Changes without journey coverage</div>
+      {coverage.changedRoutes.filter(route => !route.covered).map(route => <div className='reviews-tab-status' key={route.changeId + route.route}>{route.route} · {route.changeId}</div>)}
+    </div>}
+    {!!coverage?.orphanReviews.length && <div className='reviews-coverage'>
+      <div className='reviews-tab-title'>Reviews whose action is gone</div>
+      <div className='reviews-tab-status'>{coverage.orphanReviews.join(', ')}</div>
+    </div>}
     {reviews.map(review => <div className='review-row' key={review.id}>
       <div className='review-row-meta'>
         <span className='review-row-url'>{review.url || 'no page URL'}</span>
         <span>{review.actionKey}</span>
+        {review.changeId && <span>change: {review.changeId}</span>}
       </div>
       <div className='review-row-observation'>{review.observation}</div>
       <div className='review-row-actions'>

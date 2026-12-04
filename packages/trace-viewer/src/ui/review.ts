@@ -42,6 +42,12 @@ export type ReviewInput = {
   observation: string;
   severity?: string;
   changeId?: string | null;
+  evidence?: Record<string, unknown>;
+};
+
+export type Coverage = {
+  changedRoutes: { changeId: string, route: string, covered: boolean, actions: string[] }[];
+  orphanReviews: string[];
 };
 
 export function reviewEndpoint(): string {
@@ -79,6 +85,13 @@ export async function resolveReview(id: string, agentNote = ''): Promise<Review>
   });
   if (!response.ok)
     throw new Error(await response.text() || `Review service returned ${response.status}`);
+  return await response.json();
+}
+
+export async function fetchCoverage(): Promise<Coverage> {
+  const response = await fetch(reviewEndpoint() + '/coverage', { cache: 'no-cache', headers: { 'x-pw-serviceworker': 'skip' } });
+  if (!response.ok)
+    throw new Error(`Coverage returned ${response.status}`);
   return await response.json();
 }
 
