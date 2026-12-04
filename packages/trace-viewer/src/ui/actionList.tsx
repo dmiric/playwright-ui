@@ -34,7 +34,8 @@ import { getMetainfo } from '@isomorphic/protocolMetainfo';
 import { formatProtocolParam, renderSubtitleForCall } from '@isomorphic/protocolFormatter';
 import { findQaStepMark } from './qa';
 import { useQa } from './qaContext';
-import { openReviewsForStep, useReviews } from './review';
+import { openReviewsForStep, useDiffs, useReviews } from './review';
+import { findQaStepId } from './qa';
 
 export interface ActionListProps {
   actions: ActionEntry[],
@@ -72,6 +73,7 @@ export const ActionList: React.FC<ActionListProps> = ({
   const model = useTraceModel();
   const qa = useQa();
   const reviews = useReviews();
+  const diffs = useDiffs();
   const { rootItem, itemMap } = React.useMemo(() => buildActionTree(actions), [actions]);
 
   const modelTitle = model?.title ?? '';
@@ -80,6 +82,21 @@ export const ActionList: React.FC<ActionListProps> = ({
       return 0;
     return openReviewsForStep(reviews, modelTitle, item.action.title ?? '').length;
   }, [reviews, modelTitle]);
+
+  const visualDiffFor = React.useCallback((item: ActionTreeItem) => {
+    if (!modelTitle)
+      return undefined;
+    for (let current: ActionTreeItem | undefined = item; current; current = current.parent) {
+      if (current.action.class !== 'Test' || current.action.method !== 'test.step')
+        continue;
+      const actionId = findQaStepId(qa, modelTitle, current.action.title ?? '');
+      const actionKey = `${modelTitle}::${current.action.title ?? ''}::${actionId ?? current.action.title ?? ''}`;
+      const diff = diffs.find(diff => diff.actionKey === actionKey);
+      if (diff)
+        return diff;
+    }
+    return undefined;
+  }, [diffs, modelTitle, qa]);
   const qaMarkFor = React.useCallback((item: ActionTreeItem) => {
     if (!qa || !modelTitle)
       return undefined;
@@ -108,8 +125,8 @@ export const ActionList: React.FC<ActionListProps> = ({
 
   const render = React.useCallback((item: ActionTreeItem) => {
     const showAttachments = !!revealActionAttachment && !!item.action.attachments?.length;
-    return renderAction(item.action, { model, sdkLanguage, revealConsole, revealActionAttachment: () => revealActionAttachment?.(item.action.callId), isLive, showDuration: true, showBadges: true, showAttachments, reviewCount: reviewCountFor(item) });
-  }, [model, isLive, revealConsole, revealActionAttachment, sdkLanguage, reviewCountFor]);
+    return renderAction(item.action, { model, sdkLanguage, revealConsole, revealActionAttachment: () => revealActionAttachment?.(item.action.callId), isLive, showDuration: true, showBadges: true, showAttachments, reviewCount: reviewCountFor(item), visualDiff: !!visualDiffFor(item) });
+  }, [model, isLive, revealConsole, revealActionAttachment, sdkLanguage, reviewCountFor, visualDiffFor]);
 
   const isVisible = React.useCallback((item: ActionTreeItem) => {
     const timeVisible = !selectedTime || !item.action || (item.action.startTime <= selectedTime.maximum && item.action.endTime >= selectedTime.minimum);
@@ -170,7 +187,7 @@ export const ActionList: React.FC<ActionListProps> = ({
         const mark = qaMarkFor(item)?.mark;
         if (!mark)
           return undefined;
-        return `qa-action-changed ${mark.opened ? 'qa-action-opened' : ''}`;
+        return `qa-action-changed ${mark.opened ? 'qa-action-opened' : ''} ${visualDiffFor(item) ? 'qa-action-visual' : ''}`;
       }}
     />
   </div>;
@@ -188,8 +205,9 @@ export const renderAction = (
     showBadges?: boolean,
     showAttachments?: boolean,
     reviewCount?: number,
+    visualDiff?: boolean,
   }) => {
-  const { model, sdkLanguage, revealConsole, revealActionAttachment, isLive, showDuration, showBadges, showAttachments, reviewCount } = options;
+  const { model, sdkLanguage, revealConsole, revealActionAttachment, isLive, showDuration, showBadges, showAttachments, reviewCount, visualDiff } = options;
   const { errors, warnings } = model?.stats(action) ?? { errors: 0, warnings: 0 };
   const badgeLabel = [pluralize(errors, 'error'), pluralize(warnings, 'warning')].filter(Boolean).join(', ');
 
@@ -207,6 +225,7 @@ export const renderAction = (
     <div className='hbox'>
       <span className='action-title-method' title={title}>{elements}</span>
       {!!reviewCount && <span className='action-review-marker' title={`${reviewCount} open review${reviewCount === 1 ? '' : 's'}`}>{reviewCount}</span>}
+      {visualDiff && <span className='action-visual-marker' title='Screenshot changed since the previous run'>Δ</span>}
       {(showDuration || showBadges || showAttachments || isSkipped) && <div className='spacer'></div>}
       {showAttachments && (copyableImage ?
         <ToolbarButton icon='copy' title='Copy screenshot' testId='copy-action-screenshot' onClick={() => void copyImageAttachment(model, copyableImage)} /> :

@@ -1,6 +1,6 @@
 # QA data and review lifecycle
 
-Date: 4 Dec 2026. Status: **SQLite, coverage, affected-run and visual diff support in UI build 1.63.0-jh.22**.
+Date: 4 Dec 2026. Status: **complete QA data/CLI overhaul in UI build 1.63.0-jh.23**.
 
 ## In plain terms
 
@@ -74,8 +74,10 @@ When a later change matches an existing review, that review is reopened and its
 verification timestamp is cleared. The review keeps its evidence and agent note
 history.
 
-Evidence is stored as JSON on the review: trace URI, action call id, step title
-and attachment names. The agent can open the trace from the evidence.
+Evidence is stored as JSON on the review: trace URI, action call id, step title,
+attachment names and the screenshot image. If the screenshot path is readable,
+the service copies it to `qa/reviews/<review-id>.png`; the path is in
+`evidence.imagePath`.
 
 ## Coverage
 
@@ -96,10 +98,12 @@ rather than manifest guesses.
 node scripts/qa-affected.mjs --db qa/qa.db
 node scripts/qa-affected.mjs --db qa/qa.db --command
 node scripts/qa-affected.mjs --db qa/qa.db --json
+node scripts/qa-affected.mjs --db qa/qa.db --run
 ```
 
 The command maps open changes to indexed actions by route, test or action, lists
-uncovered routes, and can print a `playwright test --grep` command.
+uncovered routes, prints a `playwright test --grep` command, or runs it with
+`--run`.
 
 ## Screenshot changes
 
@@ -111,7 +115,9 @@ node scripts/qa-diff.mjs --db qa/qa.db
 ```
 
 A hash is only available when the step has an image attachment before its `_qa`
-record. The normal `attachScreenshot` + `_qa` order satisfies this.
+record. The normal `attachScreenshot` + `_qa` order satisfies this. Changed
+actions show a `Δ` marker in the Actions tab and in the Reviews tab screenshot
+section.
 
 ## Stable action ids
 

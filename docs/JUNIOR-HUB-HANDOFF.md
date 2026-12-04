@@ -9,13 +9,13 @@ not changed here. Apply the update below in a Junior Hub session.
 
 | | |
 |---|---|
-| UI tag | `ui-v1.63.0-jh.22` |
-| UI commit | `95e7eb8` |
+| UI tag | `ui-v1.63.0-jh.23` |
+| UI commit | `PENDING` |
 | Playwright | `1.63.0` |
 | Artifact | `dist/playwright-ui/1.63.0/` |
 | Current Junior Hub vendor | `1.63.0-jh.9` (check `apps/site/vendor/playwright-ui/1.63.0/manifest.json`) |
 
-jh.22 includes the saved tree preload; tagged tests and their results appear
+jh.23 includes the saved tree preload; tagged tests and their results appear
 before live discovery finishes. See [SAVED-RUN.md](SAVED-RUN.md).
 
 ## Update steps
@@ -44,7 +44,7 @@ If the artifact directory is missing, rebuild it in the UI fork:
 ```bash
 cd /home/node/work/playwright-ui
 git fetch --tags
-git checkout ui-v1.63.0-jh.22
+git checkout ui-v1.63.0-jh.23
 ./scripts/package-trace-viewer.sh
 ```
 
@@ -139,7 +139,8 @@ an entry uses `PATCH /reviews/:id`. Reviews auto-link to matching changes and a
 later change reopens a verified review.
 
 The review UI uses the `_qa` step attachment for the page URL. It also works
-without a URL; the action key remains.
+without a URL; the action key remains. Add an optional stable `actionId` to the
+`_qa` body; the normal screenshot is hashed automatically for visual diff.
 
 ## Full-page screenshots
 

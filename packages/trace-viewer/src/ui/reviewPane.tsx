@@ -78,6 +78,7 @@ export const ReviewPane: React.FunctionComponent<{
     setSaving(true);
     setStatus('Saving…');
     try {
+      const screenshot = action.attachments?.find(attachment => attachment.contentType.startsWith('image/'));
       await saveReview({
         testTitle,
         stepTitle,
@@ -91,6 +92,8 @@ export const ReviewPane: React.FunctionComponent<{
           callId: action.callId,
           stepTitle,
           attachments: action.attachments?.map(attachment => ({ name: attachment.name, contentType: attachment.contentType })) ?? [],
+          screenshotPath: screenshot?.path,
+          screenshotName: screenshot?.name,
         },
       });
       updateDraft('');

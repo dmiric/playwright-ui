@@ -119,6 +119,26 @@ export async function fetchCoverage(): Promise<Coverage> {
 
 export const reviewsChangedEvent = 'qa-reviews-changed';
 
+export function useDiffs(): VisualDiff[] {
+  const [diffs, setDiffs] = React.useState<VisualDiff[]>([]);
+  React.useEffect(() => {
+    let cancelled = false;
+    const reload = () => {
+      fetchDiffs().then(next => {
+        if (!cancelled)
+          setDiffs(next);
+      }).catch(() => {});
+    };
+    reload();
+    window.addEventListener(reviewsChangedEvent, reload);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(reviewsChangedEvent, reload);
+    };
+  }, []);
+  return diffs;
+}
+
 export function useReviews(): Review[] {
   const [reviews, setReviews] = React.useState<Review[]>([]);
   React.useEffect(() => {

@@ -19,11 +19,14 @@
 //   node scripts/qa-affected.mjs --db qa/qa.db
 //   node scripts/qa-affected.mjs --db qa/qa.db --json
 
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 import { affectedJourneys, defaultDbPath, openQaDb } from './qa-db.mjs';
 
 let db = defaultDbPath();
 let json = false;
 let command = false;
+let run = false;
 for (let i = 2; i < process.argv.length; ++i) {
   const arg = process.argv[i];
   if (arg === '--db')
@@ -32,8 +35,10 @@ for (let i = 2; i < process.argv.length; ++i) {
     json = true;
   else if (arg === '--command')
     command = true;
+  else if (arg === '--run')
+    run = true;
   else if (arg === '--help' || arg === '-h') {
-    console.log('Usage: qa-affected.mjs [--db <path>] [--json] [--command]');
+    console.log('Usage: qa-affected.mjs [--db <path>] [--json] [--command] [--run]');
     process.exit(0);
   } else {
     throw new Error(`Unknown argument: ${arg}`);
@@ -45,9 +50,18 @@ if (json) {
   console.log(JSON.stringify(result, null, 2));
   process.exit(0);
 }
+const titles = result.tests.map(test => test.testTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 if (command) {
-  const titles = result.tests.map(test => test.testTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   console.log(titles.length ? `npx playwright test --grep "${titles.join('|')}" --trace on` : 'npx playwright test --trace on');
+  process.exit(0);
+}
+if (run) {
+  if (!titles.length) {
+    console.error('No affected tests to run.');
+    process.exit(1);
+  }
+  const binary = path.join(process.cwd(), 'node_modules', '.bin', 'playwright');
+  execFileSync(binary, ['test', '--grep', titles.join('|'), '--trace', 'on'], { cwd: process.cwd(), stdio: 'inherit', env: process.env });
   process.exit(0);
 }
 

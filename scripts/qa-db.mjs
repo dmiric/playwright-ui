@@ -134,10 +134,18 @@ export function appendReview(db, input) {
   const now = new Date().toISOString();
   const id = `${now.slice(0, 19).replace(/[:T]/g, '-')}-${slug(input.observation)}`;
   const changeId = input.changeId ?? findChangeForReview(db, input)?.id ?? null;
+  const evidence = { ...(input.evidence ?? {}) };
+  if (typeof evidence.screenshotPath === 'string' && fs.existsSync(evidence.screenshotPath)) {
+    const targetDir = path.join(path.dirname(db.__qaFile), 'reviews');
+    fs.mkdirSync(targetDir, { recursive: true });
+    const target = path.join(targetDir, id + '.png');
+    fs.copyFileSync(evidence.screenshotPath, target);
+    evidence.imagePath = target;
+  }
   db.prepare(`INSERT INTO reviews
     (id, created_at, change_id, test_title, step_title, action_title, action_key, url, route, observation, severity, status, evidence)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)`)
-      .run(id, now, changeId, input.testTitle ?? '', input.stepTitle ?? '', input.actionTitle ?? '', input.actionKey, input.url ?? '', input.route ?? '', input.observation, input.severity ?? 'normal', json(input.evidence ?? {}, {}));
+      .run(id, now, changeId, input.testTitle ?? '', input.stepTitle ?? '', input.actionTitle ?? '', input.actionKey, input.url ?? '', input.route ?? '', input.observation, input.severity ?? 'normal', json(evidence, {}));
   addReviewEvent(db, id, 'open', null);
   exportReviews(db);
   return getReview(db, id);

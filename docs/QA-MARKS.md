@@ -1,6 +1,6 @@
 # QA change markers
 
-Date: 3 Dec 2026. Status: **implemented in UI build 1.63.0-jh.19**.
+Date: 3 Dec 2026. Status: **implemented in UI build 1.63.0-jh.23**.
 
 ## In plain terms
 
