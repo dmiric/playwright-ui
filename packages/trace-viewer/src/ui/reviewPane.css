@@ -191,3 +191,21 @@
   color: var(--vscode-descriptionForeground);
   font-size: 11px;
 }
+
+.reviews-filters {
+  display: flex;
+  gap: 4px;
+}
+
+.review-filter {
+  border: 1px solid var(--vscode-panel-border);
+  background: transparent;
+  color: var(--vscode-foreground);
+  padding: 1px 6px;
+  cursor: pointer;
+}
+
+.review-filter.active {
+  background: var(--vscode-button-background);
+  color: var(--vscode-button-foreground);
+}

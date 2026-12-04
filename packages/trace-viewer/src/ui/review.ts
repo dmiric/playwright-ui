@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import * as React from 'react';
+
 export type Review = {
   id: string;
   createdAt: string;
@@ -77,15 +79,19 @@ export async function saveReview(input: ReviewInput): Promise<Review> {
   return await response.json();
 }
 
-export async function resolveReview(id: string, agentNote = ''): Promise<Review> {
+export async function updateReview(id: string, patch: { status?: string, agentNote?: string, commit?: string }): Promise<Review> {
   const response = await fetch(reviewEndpoint() + '/reviews/' + encodeURIComponent(id), {
     method: 'PATCH',
     headers: { 'content-type': 'application/json', 'x-pw-serviceworker': 'skip' },
-    body: JSON.stringify({ status: 'verified', agentNote }),
+    body: JSON.stringify(patch),
   });
   if (!response.ok)
     throw new Error(await response.text() || `Review service returned ${response.status}`);
   return await response.json();
+}
+
+export async function resolveReview(id: string, agentNote = ''): Promise<Review> {
+  return updateReview(id, { status: 'verified', agentNote });
 }
 
 export async function fetchCoverage(): Promise<Coverage> {
@@ -96,3 +102,35 @@ export async function fetchCoverage(): Promise<Coverage> {
 }
 
 export const reviewsChangedEvent = 'qa-reviews-changed';
+
+export function useReviews(): Review[] {
+  const [reviews, setReviews] = React.useState<Review[]>([]);
+  React.useEffect(() => {
+    let cancelled = false;
+    const reload = () => {
+      fetchReviews().then(next => {
+        if (!cancelled)
+          setReviews(next);
+      }).catch(() => {});
+    };
+    reload();
+    window.addEventListener(reviewsChangedEvent, reload);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(reviewsChangedEvent, reload);
+    };
+  }, []);
+  return reviews;
+}
+
+export function isOpenReview(review: Review): boolean {
+  return review.status !== 'verified' && review.status !== 'wontfix';
+}
+
+export function reviewMatchesTest(review: Review, title: string): boolean {
+  return review.testTitle === title || review.testTitle.endsWith('› ' + title) || review.testTitle.includes(title);
+}
+
+export function openReviewsForStep(reviews: Review[], testTitle: string, stepTitle: string): Review[] {
+  return reviews.filter(review => isOpenReview(review) && review.stepTitle === stepTitle && reviewMatchesTest(review, testTitle));
+}

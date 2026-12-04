@@ -15,37 +15,70 @@
  */
 
 import * as React from 'react';
-import { fetchCoverage, fetchReviews, resolveReview, reviewsChangedEvent, type Coverage, type Review } from './review';
+import { fetchCoverage, reviewsChangedEvent, updateReview, useReviews, type Coverage, type Review } from './review';
+
+type ReviewFilter = 'all' | 'open' | 'fixed' | 'verified';
 
 export const ReviewsTab: React.FunctionComponent = () => {
-  const [reviews, setReviews] = React.useState<Review[]>([]);
-  const [status, setStatus] = React.useState('Loading…');
+  const reviews = useReviews();
+  const [filter, setFilter] = React.useState<ReviewFilter>('open');
   const [coverage, setCoverage] = React.useState<Coverage | undefined>();
+  const [status, setStatus] = React.useState('Loading…');
 
-  const reload = React.useCallback(async () => {
+  const reloadCoverage = React.useCallback(async () => {
     try {
-      const [next, nextCoverage] = await Promise.all([fetchReviews(), fetchCoverage()]);
-      setReviews(next);
-      setCoverage(nextCoverage);
-      setStatus(`${next.filter(review => review.status !== 'verified' && review.status !== 'wontfix').length} open · ${next.length} total`);
-    } catch (e) {
+      setCoverage(await fetchCoverage());
+      setStatus('');
+    } catch {
       setStatus('Review service unavailable');
     }
   }, []);
 
   React.useEffect(() => {
-    void reload();
-    const listener = () => void reload();
+    void reloadCoverage();
+    const listener = () => void reloadCoverage();
     window.addEventListener(reviewsChangedEvent, listener);
     return () => window.removeEventListener(reviewsChangedEvent, listener);
-  }, [reload]);
+  }, [reloadCoverage]);
+
+  React.useEffect(() => {
+    if (!status && reviews.length)
+      setStatus('');
+  }, [reviews.length, status]);
+
+  const counts = React.useMemo(() => {
+    const result = { open: 0, acknowledged: 0, fixed: 0, verified: 0, wontfix: 0 };
+    for (const review of reviews)
+      ++result[review.status as keyof typeof result];
+    return result;
+  }, [reviews]);
+
+  const visible = reviews.filter(review => {
+    if (filter === 'all')
+      return true;
+    if (filter === 'open')
+      return review.status === 'open' || review.status === 'acknowledged';
+    return review.status === filter;
+  });
+
+  const update = async (review: Review, next: Review['status']) => {
+    try {
+      await updateReview(review.id, { status: next });
+    } catch {
+      setStatus('Could not update review');
+    }
+  };
 
   return <div className='reviews-tab'>
     <div className='reviews-tab-header'>
       <span className='reviews-tab-title'>Review ledger</span>
-      <span className='reviews-tab-status'>{status}</span>
+      <span className='reviews-tab-status'>{counts.open + counts.acknowledged + counts.fixed} open · {reviews.length} total</span>
+      <div className='spacer'></div>
+      <div className='reviews-filters'>
+        {(['open', 'fixed', 'verified', 'all'] as ReviewFilter[]).map(value => <button key={value} className={filter === value ? 'review-filter active' : 'review-filter'} onClick={() => setFilter(value)}>{value}</button>)}
+      </div>
     </div>
-    {reviews.length === 0 && status !== 'Loading…' && <div className='reviews-tab-status'>No observations yet.</div>}
+    {status && <div className='reviews-tab-status'>{status}</div>}
     {coverage?.changedRoutes.some(route => !route.covered) && <div className='reviews-coverage'>
       <div className='reviews-tab-title'>Changes without journey coverage</div>
       {coverage.changedRoutes.filter(route => !route.covered).map(route => <div className='reviews-tab-status' key={route.changeId + route.route}>{route.route} · {route.changeId}</div>)}
@@ -54,7 +87,8 @@ export const ReviewsTab: React.FunctionComponent = () => {
       <div className='reviews-tab-title'>Reviews whose action is gone</div>
       <div className='reviews-tab-status'>{coverage.orphanReviews.join(', ')}</div>
     </div>}
-    {reviews.map(review => <div className='review-row' key={review.id}>
+    {visible.length === 0 && <div className='reviews-tab-status'>No {filter === 'all' ? '' : filter} observations.</div>}
+    {visible.map(review => <div className='review-row' key={review.id}>
       <div className='review-row-meta'>
         <span className='review-row-url'>{review.url || 'no page URL'}</span>
         <span>{review.actionKey}</span>
@@ -62,15 +96,10 @@ export const ReviewsTab: React.FunctionComponent = () => {
       </div>
       <div className='review-row-observation'>{review.observation}</div>
       <div className='review-row-actions'>
-        {review.status === 'verified' || review.status === 'wontfix' ? <span className='review-row-resolved'>{review.status}</span> : <span className='review-row-open'>{review.status}</span>}
-        {review.status !== 'verified' && review.status !== 'wontfix' && <button className='review-save' onClick={async () => {
-          try {
-            await resolveReview(review.id);
-            await reload();
-          } catch {
-            setStatus('Could not resolve review');
-          }
-        }}>Verify</button>}
+        <span className={review.status === 'verified' || review.status === 'wontfix' ? 'review-row-resolved' : 'review-row-open'}>{review.status}</span>
+        {review.status === 'open' && <button className='review-save' onClick={() => void update(review, 'acknowledged')}>Acknowledge</button>}
+        {(review.status === 'open' || review.status === 'acknowledged' || review.status === 'fixed') && <button className='review-save' onClick={() => void update(review, 'verified')}>Verify</button>}
+        {review.status !== 'verified' && review.status !== 'wontfix' && <button className='review-save' onClick={() => void update(review, 'wontfix')}>Wont fix</button>}
         {review.agentNote && <span className='review-row-meta'>agent: {review.agentNote}</span>}
         {review.commit && <span className='review-row-meta'>commit: {review.commit}</span>}
       </div>

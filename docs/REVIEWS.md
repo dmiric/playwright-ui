@@ -1,6 +1,6 @@
 # Page review observations
 
-Date: 4 Dec 2026. Status: **implemented in UI builds 1.63.0-jh.18 through 1.63.0-jh.20**.
+Date: 4 Dec 2026. Status: **implemented in UI builds 1.63.0-jh.18 through 1.63.0-jh.21**.
 
 ## In plain terms
 
@@ -22,7 +22,9 @@ A review drawer sits at the bottom of the preview pane:
 - after a successful save the text area is empty and the drawer stays open.
 
 The **Reviews** tab next to **Annotations** shows the whole ledger, with open and
-resolved entries. **All reviews** in the drawer switches to that tab.
+resolved entries. **All reviews** in the drawer switches to that tab. Tests and
+steps with open observations get a small count badge. The tab has open/fixed/
+verified filters and lifecycle buttons: Acknowledge, Verify and Wont fix.
 
 The drawer and tab use the selected action. The URL comes from the journey
 step's `_qa` attachment; a child action inherits the parent step's URL. If no URL

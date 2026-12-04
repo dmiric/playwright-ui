@@ -34,6 +34,7 @@ import { getMetainfo } from '@isomorphic/protocolMetainfo';
 import { formatProtocolParam, renderSubtitleForCall } from '@isomorphic/protocolFormatter';
 import { findQaStepMark } from './qa';
 import { useQa } from './qaContext';
+import { openReviewsForStep, useReviews } from './review';
 
 export interface ActionListProps {
   actions: ActionEntry[],
@@ -70,9 +71,15 @@ export const ActionList: React.FC<ActionListProps> = ({
 }) => {
   const model = useTraceModel();
   const qa = useQa();
+  const reviews = useReviews();
   const { rootItem, itemMap } = React.useMemo(() => buildActionTree(actions), [actions]);
 
   const modelTitle = model?.title ?? '';
+  const reviewCountFor = React.useCallback((item: ActionTreeItem) => {
+    if (!modelTitle || item.action.class !== 'Test' || item.action.method !== 'test.step')
+      return 0;
+    return openReviewsForStep(reviews, modelTitle, item.action.title ?? '').length;
+  }, [reviews, modelTitle]);
   const qaMarkFor = React.useCallback((item: ActionTreeItem) => {
     if (!qa || !modelTitle)
       return undefined;
@@ -101,8 +108,8 @@ export const ActionList: React.FC<ActionListProps> = ({
 
   const render = React.useCallback((item: ActionTreeItem) => {
     const showAttachments = !!revealActionAttachment && !!item.action.attachments?.length;
-    return renderAction(item.action, { model, sdkLanguage, revealConsole, revealActionAttachment: () => revealActionAttachment?.(item.action.callId), isLive, showDuration: true, showBadges: true, showAttachments });
-  }, [model, isLive, revealConsole, revealActionAttachment, sdkLanguage]);
+    return renderAction(item.action, { model, sdkLanguage, revealConsole, revealActionAttachment: () => revealActionAttachment?.(item.action.callId), isLive, showDuration: true, showBadges: true, showAttachments, reviewCount: reviewCountFor(item) });
+  }, [model, isLive, revealConsole, revealActionAttachment, sdkLanguage, reviewCountFor]);
 
   const isVisible = React.useCallback((item: ActionTreeItem) => {
     const timeVisible = !selectedTime || !item.action || (item.action.startTime <= selectedTime.maximum && item.action.endTime >= selectedTime.minimum);
@@ -180,8 +187,9 @@ export const renderAction = (
     showDuration?: boolean,
     showBadges?: boolean,
     showAttachments?: boolean,
+    reviewCount?: number,
   }) => {
-  const { model, sdkLanguage, revealConsole, revealActionAttachment, isLive, showDuration, showBadges, showAttachments } = options;
+  const { model, sdkLanguage, revealConsole, revealActionAttachment, isLive, showDuration, showBadges, showAttachments, reviewCount } = options;
   const { errors, warnings } = model?.stats(action) ?? { errors: 0, warnings: 0 };
   const badgeLabel = [pluralize(errors, 'error'), pluralize(warnings, 'warning')].filter(Boolean).join(', ');
 
@@ -198,6 +206,7 @@ export const renderAction = (
   return <div className='action-title vbox'>
     <div className='hbox'>
       <span className='action-title-method' title={title}>{elements}</span>
+      {!!reviewCount && <span className='action-review-marker' title={`${reviewCount} open review${reviewCount === 1 ? '' : 's'}`}>{reviewCount}</span>}
       {(showDuration || showBadges || showAttachments || isSkipped) && <div className='spacer'></div>}
       {showAttachments && (copyableImage ?
         <ToolbarButton icon='copy' title='Copy screenshot' testId='copy-action-screenshot' onClick={() => void copyImageAttachment(model, copyableImage)} /> :

@@ -1,6 +1,6 @@
 # QA data and review lifecycle
 
-Date: 4 Dec 2026. Status: **SQLite foundation and coverage in UI build 1.63.0-jh.20**.
+Date: 4 Dec 2026. Status: **SQLite, coverage and review progress in UI build 1.63.0-jh.21**.
 
 ## In plain terms
 
@@ -81,7 +81,9 @@ and attachment names. The agent can open the trace from the evidence.
 
 `GET /coverage` reports changed routes with no indexed action and reviews whose
 action key no longer exists in any run. The Reviews tab shows both under
-*Changes without journey coverage* and *Reviews whose action is gone*.
+*Changes without journey coverage* and *Reviews whose action is gone*. Open
+review counts appear on tests and action steps; the tab has status filters and
+Acknowledge/Verify/Wont-fix controls.
 
 The save command now indexes saved-run steps and `_qa` URLs into the `actions`
 table (`save-ui-run.mjs --qa-db qa/qa.db`). Coverage therefore uses actual saved

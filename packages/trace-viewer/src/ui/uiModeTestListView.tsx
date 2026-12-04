@@ -33,6 +33,7 @@ import { TagView } from './tag';
 import type { TeleSuiteUpdaterTestModel } from '@testIsomorphic/teleSuiteUpdater';
 import { qaTestKey } from './qa';
 import { useQa } from './qaContext';
+import { isOpenReview, reviewMatchesTest, useReviews } from './review';
 
 const TestTreeView = TreeView<TreeItem>;
 
@@ -64,6 +65,7 @@ export const TestListView: React.FC<{
   const [expandAllCount, setExpandAllCount] = React.useState(requestedExpandAllCount);
 
   const qa = useQa();
+  const reviews = useReviews();
   const testKeyFor = React.useCallback((treeItem: TreeItem): string | undefined => {
     const testCase = treeItem.kind === 'case' ? treeItem : treeItem.kind === 'test' && treeItem.parent?.kind === 'case' ? treeItem.parent : undefined;
     return testCase ? qaTestKey(testCase.location.file, testCase.title) : undefined;
@@ -196,9 +198,11 @@ export const TestListView: React.FC<{
       const timeId = prefixId + '-time';
       const testKey = testKeyFor(treeItem);
       const mark = testKey ? qa?.tests.get(testKey) : undefined;
+      const reviewCount = treeItem.kind === 'case' ? reviews.filter(review => isOpenReview(review) && reviewMatchesTest(review, treeItem.title)).length : 0;
       return <div className='hbox ui-mode-tree-item' aria-labelledby={`${labelId} ${timeId}`}>
         <div id={labelId} className='ui-mode-tree-item-title'>
           {mark && <span className={`qa-marker ${mark.isNew ? 'qa-new' : 'qa-updated'} ${mark.opened ? 'qa-opened' : ''}`} title={mark.reason ?? (mark.isNew ? 'New test' : 'Page changed')}>{mark.isNew ? '+' : '!'}</span>}
+          {reviewCount > 0 && <span className='review-marker' title={`${reviewCount} open review${reviewCount === 1 ? '' : 's'}`}>{reviewCount}</span>}
           <span>{treeItem.title}</span>
           {treeItem.kind === 'case' ? treeItem.tags.map(tag => <TagView key={tag} tag={tag.slice(1)} onClick={e => handleTagClick(e, tag)} />) : null}
         </div>
