@@ -10,7 +10,7 @@ not changed here. Apply the update below in a Junior Hub session.
 | | |
 |---|---|
 | UI tag | `ui-v1.63.0-jh.26` |
-| UI commit | `PENDING` |
+| UI commit | `55cac98` |
 | Playwright | `1.63.0` |
 | Artifact | `dist/playwright-ui/1.63.0/` |
 | Current Junior Hub vendor | `1.63.0-jh.9` (check `apps/site/vendor/playwright-ui/1.63.0/manifest.json`) |
