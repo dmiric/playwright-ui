@@ -23,6 +23,32 @@ import { useQa } from './qaContext';
 import { reviewsChangedEvent, saveReview } from './review';
 import './reviewPane.css';
 
+function resolveReviewStep(model: TraceModel | undefined, action: ActionEntry | undefined, qa: ReturnType<typeof useQa>, testTitle: string): ActionEntry | undefined {
+  if (!model || !action)
+    return undefined;
+  const byCall = new Map(model.actions.map(candidate => [candidate.callId, candidate]));
+  let current: ActionEntry | undefined = action;
+  const seen = new Set<string>();
+  let nearestStep: ActionEntry | undefined;
+  while (current && !seen.has(current.callId)) {
+    seen.add(current.callId);
+    if (current.class === 'Test' && current.method === 'test.step') {
+      nearestStep = current;
+      break;
+    }
+    current = (current.parentId ? byCall.get(current.parentId) : undefined) ?? (current.stepId ? byCall.get(current.stepId) : undefined);
+  }
+  if (!nearestStep)
+    return undefined;
+  if (findQaStepId(qa, testTitle, nearestStep.title ?? ''))
+    return nearestStep;
+  const start = action.startTime ?? Number.POSITIVE_INFINITY;
+  const previousQaStep = model.actions
+      .filter(candidate => candidate.class === 'Test' && candidate.method === 'test.step' && (candidate.startTime ?? Number.POSITIVE_INFINITY) <= start && findQaStepId(qa, testTitle, candidate.title ?? ''))
+      .sort((a, b) => (b.startTime ?? 0) - (a.startTime ?? 0))[0];
+  return previousQaStep ?? nearestStep;
+}
+
 export const ReviewPane: React.FunctionComponent<{
   action: ActionEntry | undefined;
   model: TraceModel | undefined;
@@ -39,15 +65,11 @@ export const ReviewPane: React.FunctionComponent<{
   const [severity, setSeverity] = React.useState('normal');
   const [saving, setSaving] = React.useState(false);
 
-  const step = React.useMemo(() => {
-    if (!model || !action)
-      return undefined;
-    return model.actions.find(candidate => candidate.class === 'Test' && candidate.method === 'test.step' && (candidate.callId === action.callId || candidate.callId === action.stepId));
-  }, [model, action]);
-  const stepTitle = step?.title ?? action?.title ?? '';
   const testTitle = model?.title ?? '';
+  const step = React.useMemo(() => resolveReviewStep(model, action, qa, testTitle), [model, action, qa, testTitle]);
+  const stepTitle = step?.title ?? action?.title ?? '';
   const actionId = findQaStepId(qa, testTitle, stepTitle);
-  const actionKey = `${testTitle}::${stepTitle}::${actionId ?? action?.title ?? ''}`;
+  const actionKey = `${testTitle}::${stepTitle}::${actionId ?? stepTitle}`;
   const selectedUrl = findQaStepUrl(qa, testTitle, stepTitle) ?? '';
 
   React.useEffect(() => {
@@ -76,7 +98,7 @@ export const ReviewPane: React.FunctionComponent<{
   };
 
   const save = async () => {
-    if (!action || !observation.trim() || saving)
+    if (!action || !step || !observation.trim() || saving)
       return;
     setSaving(true);
     setStatus('Saving…');
@@ -85,7 +107,7 @@ export const ReviewPane: React.FunctionComponent<{
       await saveReview({
         testTitle,
         stepTitle,
-        actionTitle: action.title ?? '',
+        actionTitle: step.title ?? '',
         actionKey,
         url,
         observation: observation.trim(),
@@ -117,7 +139,7 @@ export const ReviewPane: React.FunctionComponent<{
     }}>
       <span className='codicon codicon-comment-discussion' />
       <span className='review-pane-title'>Review</span>
-      {!expanded && <span className='review-pane-summary'>{action ? `${action.title} · ${url || 'no page URL'}` : 'Select an action'}</span>}
+      {!expanded && <span className='review-pane-summary'>{step ? `${step.title} · ${url || 'no page URL'}` : 'Select an action'}</span>}
       <div className='spacer' />
       <ToolbarButton title='All reviews' icon='list-flat' onClick={onOpenReviews} />
       <ToolbarButton
@@ -128,8 +150,8 @@ export const ReviewPane: React.FunctionComponent<{
       />
     </div>
     {expanded && <div className='review-pane-body'>
-      {action ? <>
-        <div className='review-target'>{action.title}{url ? <> · <a href={url} target='_blank' rel='noreferrer'>{url}</a></> : null}</div>
+      {step ? <>
+        <div className='review-target'>{step.title}{url ? <> · <a href={url} target='_blank' rel='noreferrer'>{url}</a></> : null}</div>
         <select className='review-severity' value={severity} onChange={e => setSeverity(e.target.value)} aria-label='Severity'>
           <option value='low'>Low</option>
           <option value='normal'>Normal</option>

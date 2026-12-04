@@ -31,7 +31,37 @@ import type { XtermDataSource } from '@web/components/xtermWrapper';
 import { XtermWrapper } from '@web/components/xtermWrapper';
 import { clsx, settings, useSetting } from '@web/uiUtils';
 import { statusEx, TestTree } from '@testIsomorphic/testTree';
-import type { TreeItem  } from '@testIsomorphic/testTree';
+import type { TestItem, TreeItem  } from '@testIsomorphic/testTree';
+
+function isAutomaticTestFile(file: string | undefined): boolean {
+  if (!file)
+    return false;
+  return file.split(/[\\/]/).some(part => {
+    const normalized = part.toLowerCase();
+    return normalized === 'automatic' || normalized === 'z-automatic';
+  });
+}
+
+function pruneAutomaticTests(tree: TestTree) {
+  const visit = (item: TreeItem) => {
+    item.children = item.children.filter(child => {
+      if (isAutomaticTestFile(child.location.file))
+        return false;
+      if (child.kind === 'case') {
+        const tests = (child.children as TestItem[]).filter(test => !isAutomaticTestFile(test.test.location.file));
+        child.children = tests;
+        child.tests = tests.map(test => test.test);
+        return tests.length > 0;
+      }
+      if (child.kind === 'group') {
+        visit(child);
+        return child.children.length > 0 || child.hasLoadErrors;
+      }
+      return !isAutomaticTestFile(child.test.location.file);
+    });
+  };
+  visit(tree.rootItem);
+}
 import { TestServerConnection, WebSocketTestServerTransport } from '@testIsomorphic/testServerConnection';
 import { FiltersView } from './uiModeFiltersView';
 import { TestListView } from './uiModeTestListView';
@@ -300,6 +330,7 @@ export const UIModeView: React.FC<{}> = ({
     testTree.filterTree(filterText, statusFilters, isRunningTest ? runningState?.testIds : undefined);
     if (groupByTags)
       testTree.groupByTags();
+    pruneAutomaticTests(testTree);
     testTree.sortAndPropagateStatus();
     testTree.shortenRoot();
     testTree.flattenForSingleProject();

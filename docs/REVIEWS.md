@@ -1,6 +1,6 @@
 # Page review observations
 
-Date: 4 Dec 2026. Status: **implemented in UI builds 1.63.0-jh.18 through 1.63.0-jh.29**.
+Date: 4 Dec 2026. Status: **implemented in UI builds 1.63.0-jh.18 through 1.63.0-jh.30**.
 
 ## In plain terms
 
@@ -26,7 +26,8 @@ resolved entries. **All reviews** in the drawer switches to that tab. Tests and
 steps with open observations get a small count badge. The tab has open/fixed/
 verified filters and lifecycle buttons: Verify and Wont fix. A review starts as
 open; the agent marks it fixed, and you verify it. It also
-lists screenshot changes and coverage gaps. Screenshot-changed actions get a `Δ`
+lists screenshot changes and coverage gaps. Tests under an `automatic` or
+`z-automatic` folder are omitted from the tree and from Run all. Screenshot-changed actions get a `Δ`
 marker in the Actions tab; the original screenshot is copied into the review
 evidence when available.
 

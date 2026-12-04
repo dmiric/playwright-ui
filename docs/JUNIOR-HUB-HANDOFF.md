@@ -9,13 +9,13 @@ not changed here. Apply the update below in a Junior Hub session.
 
 | | |
 |---|---|
-| UI tag | `ui-v1.63.0-jh.29` |
-| UI commit | `8497264` |
+| UI tag | `ui-v1.63.0-jh.30` |
+| UI commit | `PENDING` |
 | Playwright | `1.63.0` |
 | Artifact | `dist/playwright-ui/1.63.0/` |
 | Current Junior Hub vendor | `1.63.0-jh.9` (check `apps/site/vendor/playwright-ui/1.63.0/manifest.json`) |
 
-jh.29 includes the saved tree preload; tagged tests and their results appear
+jh.30 includes the saved tree preload; tagged tests and their results appear
 before live discovery finishes. See [SAVED-RUN.md](SAVED-RUN.md).
 
 ## Update steps
@@ -44,7 +44,7 @@ If the artifact directory is missing, rebuild it in the UI fork:
 ```bash
 cd /home/node/work/playwright-ui
 git fetch --tags
-git checkout ui-v1.63.0-jh.29
+git checkout ui-v1.63.0-jh.30
 ./scripts/package-trace-viewer.sh
 ```
 
