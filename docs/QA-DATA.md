@@ -25,9 +25,12 @@ when it is created. Export files are rewritten after writes.
 ## Review lifecycle
 
 ```text
-open → acknowledged → fixed → verified
-                      ↘ wontfix
+open → fixed → verified
+           ↘ wontfix
 ```
+
+`acknowledged` still exists in the database for a future multi-reviewer/triage
+flow, but the single-reviewer UI does not use it.
 
 - `fixed` means the agent says it changed the page.
 - `verified` means the reviewer checked it.

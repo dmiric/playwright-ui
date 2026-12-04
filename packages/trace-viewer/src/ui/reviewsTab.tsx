@@ -104,7 +104,6 @@ export const ReviewsTab: React.FunctionComponent = () => {
       <div className='review-row-observation'>{review.observation}</div>
       <div className='review-row-actions'>
         <span className={review.status === 'verified' || review.status === 'wontfix' ? 'review-row-resolved' : 'review-row-open'}>{review.status}</span>
-        {review.status === 'open' && <button className='review-save' onClick={() => void update(review, 'acknowledged')}>Acknowledge</button>}
         {(review.status === 'open' || review.status === 'acknowledged' || review.status === 'fixed') && <button className='review-save' onClick={() => void update(review, 'verified')}>Verify</button>}
         {review.status !== 'verified' && review.status !== 'wontfix' && <button className='review-save' onClick={() => void update(review, 'wontfix')}>Wont fix</button>}
         {review.agentNote && <span className='review-row-meta'>agent: {review.agentNote}</span>}

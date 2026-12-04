@@ -24,7 +24,8 @@ A review drawer sits at the bottom of the preview pane:
 The **Reviews** tab next to **Annotations** shows the whole ledger, with open and
 resolved entries. **All reviews** in the drawer switches to that tab. Tests and
 steps with open observations get a small count badge. The tab has open/fixed/
-verified filters and lifecycle buttons: Acknowledge, Verify and Wont fix. It also
+verified filters and lifecycle buttons: Verify and Wont fix. A review starts as
+open; the agent marks it fixed, and you verify it. It also
 lists screenshot changes and coverage gaps. Screenshot-changed actions get a `Δ`
 marker in the Actions tab; the original screenshot is copied into the review
 evidence when available.

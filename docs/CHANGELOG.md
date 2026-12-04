@@ -28,6 +28,7 @@ pinned to Playwright `1.63.0`; the `jh.N` suffix is the fork build.
 | `jh.21` | 2026-12-04 | Review badges, progress filters and lifecycle controls |
 | `jh.22` | 2026-12-04 | Affected journeys, stable action ids and screenshot diff |
 | `jh.23` | 2026-12-04 | Screenshot-diff action markers and image evidence |
+| `jh.24` | 2026-12-04 | Remove the redundant Acknowledge step |
 
 The architecture and file ownership are in [FORK.md](../FORK.md). Feature notes
 are in [SAVED-RUN.md](SAVED-RUN.md), [SCREENSHOT-COPY.md](SCREENSHOT-COPY.md),
