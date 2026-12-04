@@ -29,7 +29,10 @@ export const ReviewPane: React.FunctionComponent<{
   onOpenReviews: () => void;
 }> = ({ action, model, onOpenReviews }) => {
   const qa = useQa();
-  const [expanded, setExpanded] = React.useState<boolean>(() => localStorage.getItem('qa.reviewPaneOpen') !== 'false');
+  const [expanded, setExpanded] = React.useState<boolean>(() => {
+    const stored = localStorage.getItem('qa.reviewPaneOpen');
+    return stored ? stored === 'true' : window.innerWidth >= 700;
+  });
   const [observation, setObservation] = React.useState('');
   const [url, setUrl] = React.useState('');
   const [status, setStatus] = React.useState('');

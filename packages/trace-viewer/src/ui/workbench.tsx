@@ -393,6 +393,8 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
     setHideApiCalls={setHideApiCalls}
     apiCallCount={apiCallCount} />;
 
+  const visiblePropertiesTabs = isNarrowScreen ? tabs.filter(tab => tab.id === 'reviews') : tabs;
+
   return <div className='vbox workbench' {...(inert ? { inert: true } : {})}>
     {!hideTimeline && !isNarrowScreen && !isFullscreen && <Timeline
       model={model}
@@ -428,6 +430,7 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
                 setHighlightedElement={elementPicked}
                 playback={playback}
                 isFullscreen={isFullscreen}
+                isNarrowScreen={isNarrowScreen}
                 onToggleFullscreen={onToggleFullscreen} />
             </div>
             <ReviewPane action={activeAction} model={model} onOpenReviews={() => selectPropertiesTab('reviews')} />
@@ -444,9 +447,9 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
         {isPropertiesCollapsed && !isFullscreen && <div className='workbench-show-properties'><ToolbarButton icon='chevron-up' title='Show panel' onClick={() => setIsPropertiesCollapsed(false)} /></div>}
       </div>}
       sidebar={<TabbedPane
-        tabs={tabs}
-        selectedTab={selectedPropertiesTab}
-        setSelectedTab={selectPropertiesTab}
+        tabs={visiblePropertiesTabs}
+        selectedTab={isNarrowScreen ? 'reviews' : selectedPropertiesTab}
+        setSelectedTab={isNarrowScreen ? () => {} : selectPropertiesTab}
         rightToolbar={[
           <ToolbarButton key='hide-panel' title='Hide panel' icon={sidebarLocation === 'bottom' ? 'chevron-down' : 'chevron-right'} onClick={() => setIsPropertiesCollapsed(true)} />,
           sidebarLocation === 'bottom' ?

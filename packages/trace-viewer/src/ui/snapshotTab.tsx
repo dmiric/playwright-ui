@@ -54,8 +54,9 @@ export const SnapshotTabsView: React.FunctionComponent<{
   setHighlightedElement: (element: HighlightedElement) => void,
   playback: PlaybackState,
   isFullscreen?: boolean,
+  isNarrowScreen?: boolean;
   onToggleFullscreen?: () => void,
-}> = ({ action, model, sdkLanguage, testIdAttributeName, isInspecting, setIsInspecting, highlightedElement, setHighlightedElement, playback, isFullscreen, onToggleFullscreen }) => {
+}> = ({ action, model, sdkLanguage, testIdAttributeName, isInspecting, setIsInspecting, highlightedElement, setHighlightedElement, playback, isFullscreen, isNarrowScreen, onToggleFullscreen }) => {
   const [snapshotTab, setSnapshotTab] = React.useState<'action'|'before'|'after'>('action');
 
   const [shouldPopulateCanvasFromScreenshot] = useSetting('shouldPopulateCanvasFromScreenshot', false);
@@ -124,6 +125,7 @@ export const SnapshotTabsView: React.FunctionComponent<{
       highlightedElement={highlightedElement}
       setHighlightedElement={setHighlightedElement}
       isFullscreen={isFullscreen}
+      isNarrowScreen={isNarrowScreen}
     />}
   </div>;
 };
@@ -137,7 +139,8 @@ export const SnapshotView: React.FunctionComponent<{
   highlightedElement: HighlightedElement,
   setHighlightedElement: (element: HighlightedElement) => void,
   isFullscreen?: boolean,
-}> = ({ snapshotUrls, sdkLanguage, testIdAttributeName, isInspecting, setIsInspecting, highlightedElement, setHighlightedElement, isFullscreen }) => {
+  isNarrowScreen?: boolean;
+}> = ({ snapshotUrls, sdkLanguage, testIdAttributeName, isInspecting, setIsInspecting, highlightedElement, setHighlightedElement, isFullscreen, isNarrowScreen }) => {
   const iframeRef0 = React.useRef<HTMLIFrameElement>(null);
   const iframeRef1 = React.useRef<HTMLIFrameElement>(null);
   const [snapshotInfo, setSnapshotInfo] = React.useState<SnapshotInfo>({ viewport: kDefaultViewport, url: '' });
@@ -212,7 +215,7 @@ export const SnapshotView: React.FunctionComponent<{
       setHighlightedElement={setHighlightedElement}
       iframe={iframeRef1.current}
       iteration={loadingRef.current.iteration} />
-    <SnapshotWrapper snapshotInfo={snapshotInfo} isFullscreen={isFullscreen}>
+    <SnapshotWrapper snapshotInfo={snapshotInfo} isFullscreen={isFullscreen} isNarrowScreen={isNarrowScreen}>
       <div className='snapshot-switcher'>
         <iframe ref={iframeRef0} name='snapshot' title='DOM Snapshot' sandbox='allow-same-origin allow-scripts' className={clsx(loadingRef.current.visibleIframe === 0 && 'snapshot-visible')}></iframe>
         <iframe ref={iframeRef1} name='snapshot' title='DOM Snapshot' sandbox='allow-same-origin allow-scripts' className={clsx(loadingRef.current.visibleIframe === 1 && 'snapshot-visible')}></iframe>
@@ -224,7 +227,8 @@ export const SnapshotView: React.FunctionComponent<{
 const SnapshotWrapper: React.FunctionComponent<React.PropsWithChildren<{
   snapshotInfo: SnapshotInfo,
   isFullscreen?: boolean,
-}>> = ({ snapshotInfo, children, isFullscreen }) => {
+  isNarrowScreen?: boolean,
+}>> = ({ snapshotInfo, children, isFullscreen, isNarrowScreen }) => {
   const [measure, ref] = useMeasure<HTMLDivElement>();
 
   const windowHeaderHeight = 40;
@@ -250,7 +254,8 @@ const SnapshotWrapper: React.FunctionComponent<React.PropsWithChildren<{
     y: (measure.height - renderedBrowserFrameSize.height) / 2 - padding,
   };
 
-  const containerStyle = isFullscreen ? {
+  const fill = isFullscreen || isNarrowScreen;
+  const containerStyle = fill ? {
     width: '100%',
     height: '100%',
   } : {
@@ -258,7 +263,7 @@ const SnapshotWrapper: React.FunctionComponent<React.PropsWithChildren<{
     height: renderedBrowserFrameSize.height + 'px',
     transform: `translate(${translate.x}px, ${translate.y}px) scale(${scale})`,
   };
-  const contentStyle = isFullscreen ? {
+  const contentStyle = fill ? {
     width: '100%',
     height: '100%',
   } : {
@@ -266,7 +271,7 @@ const SnapshotWrapper: React.FunctionComponent<React.PropsWithChildren<{
     height: snapshotContainerSize.height + 'px',
   };
 
-  return <div ref={ref} className={clsx('snapshot-wrapper', isFullscreen && 'snapshot-fullscreen')}>
+  return <div ref={ref} className={clsx('snapshot-wrapper', isFullscreen && 'snapshot-fullscreen', isNarrowScreen && 'snapshot-mobile')}>
     <div className='snapshot-container' style={containerStyle}>
       <BrowserFrame url={snapshotInfo.url} />
       <div className='snapshot-browser-body'>
