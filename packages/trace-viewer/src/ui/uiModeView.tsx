@@ -111,6 +111,7 @@ export const UIModeView: React.FC<{}> = ({
   const [progress, setProgress] = React.useState<TeleSuiteUpdaterProgress & { total: number } | undefined>();
   const [selectedItem, setSelectedItem] = React.useState<{ treeItem?: TreeItem, testFile?: SourceLocation, testCase?: reporterTypes.TestCase }>({});
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
+  const [isTestsSidebarCollapsed, setIsTestsSidebarCollapsed] = useSetting<boolean>('tests-sidebar-collapsed', window.innerWidth < 700);
   const [isLiveReady, setIsLiveReady] = React.useState<boolean>(false);
   const [runningState, setRunningState] = React.useState<{ testIds: Set<string>, itemSelectedByUser?: boolean, completed?: boolean } | undefined>();
   const isRunningTest = runningState && !runningState.completed;
@@ -490,8 +491,12 @@ export const UIModeView: React.FC<{}> = ({
       minSidebarSize={150}
       orientation='horizontal'
       sidebarIsFirst={true}
+      sidebarHidden={isFullscreen || isTestsSidebarCollapsed}
       settingName='testListSidebar'
-      main={<div className='vbox'>
+      main={<div className='vbox ui-mode-main'>
+        {isTestsSidebarCollapsed && !isFullscreen && <div className='ui-mode-show-tests'>
+          <ToolbarButton icon='layout-sidebar-left' title='Show test list' onClick={() => setIsTestsSidebarCollapsed(false)} />
+        </div>}
         <div className={clsx('vbox', !isShowingOutput && 'hidden')}>
           <Toolbar>
             <div className='section-title' style={{ flex: 'none' }}>Output</div>
@@ -522,6 +527,7 @@ export const UIModeView: React.FC<{}> = ({
           <div style={{ position: 'relative' }}>
             <ToolbarButton icon={'terminal'} title={'Toggle output — ' + (isMac ? '⌃`' : 'Ctrl + `')} toggled={isShowingOutput} errorBadge={outputContainsError ? 'Output contains error' : undefined} onClick={() => { setIsShowingOutput(!isShowingOutput); }} />
           </div>
+          <ToolbarButton icon='layout-sidebar-left-off' title='Hide test list' onClick={() => setIsTestsSidebarCollapsed(true)} />
           {!hasBrowsers && <ToolbarButton icon='lightbulb-autofix' style={{ color: 'var(--vscode-list-warningForeground)' }} title='Playwright browsers are missing' onClick={openInstallDialog} />}
         </Toolbar>
         <FiltersView

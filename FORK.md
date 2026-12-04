@@ -30,7 +30,7 @@ protocol that is not stable across releases.
 |---|---|
 | M0 | Done: the fork builds and the stock UI loads from it |
 | M3 | In progress: full screen toggle done; pane collapse and review mode remain |
-| M4 | Assets path done; `ui-v1.63.0-jh.24` is ready for the Junior Hub handoff |
+| M4 | Assets path done; `ui-v1.63.0-jh.25` is ready for the Junior Hub handoff |
 | M1, M2, M5 | Dropped: the Documentation tab is not part of the UI |
 
 ## Build
@@ -157,7 +157,8 @@ loaded from this build. The M3 full screen toggle is in
 [docs/SCREENSHOT-COPY.md](docs/SCREENSHOT-COPY.md), and saved runs in
 [docs/SAVED-RUN.md](docs/SAVED-RUN.md), tag grouping in
 [docs/TREE-GROUPING.md](docs/TREE-GROUPING.md), and QA marks in
-[docs/QA-MARKS.md](docs/QA-MARKS.md), and reviews in
+[docs/QA-MARKS.md](docs/QA-MARKS.md), mobile layout in
+[docs/MOBILE.md](docs/MOBILE.md), and reviews in
 [docs/REVIEWS.md](docs/REVIEWS.md), and data ownership in
 [docs/QA-DATA.md](docs/QA-DATA.md). The harness is in `m0/`.
 

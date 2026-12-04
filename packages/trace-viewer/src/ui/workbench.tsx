@@ -99,6 +99,14 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
   const [revealedAttachmentCallId, setRevealedAttachmentCallId] = usePartitionedState<{ callId: string } | undefined>('revealedAttachmentCallId');
   const [treeState, setTreeState] = usePartitionedState<TreeState>('treeState', { expandedItems: new Map() });
   const [actionFilterText, setActionFilterText] = React.useState('');
+  const [isNarrowScreen, setIsNarrowScreen] = React.useState(() => window.matchMedia('(max-width: 700px)').matches);
+
+  React.useEffect(() => {
+    const media = window.matchMedia('(max-width: 700px)');
+    const listener = () => setIsNarrowScreen(media.matches);
+    media.addEventListener('change', listener);
+    return () => media.removeEventListener('change', listener);
+  }, []);
 
   togglePartition(partition);
 
@@ -384,7 +392,7 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
     apiCallCount={apiCallCount} />;
 
   return <div className='vbox workbench' {...(inert ? { inert: true } : {})}>
-    {!hideTimeline && !isFullscreen && <Timeline
+    {!hideTimeline && !isNarrowScreen && !isFullscreen && <Timeline
       model={model}
       boundaries={boundaries}
       onSelected={onActionSelected}

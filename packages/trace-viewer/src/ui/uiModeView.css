@@ -130,3 +130,17 @@
 .ui-mode-fullscreen > .split-view > .split-view-resizer {
   display: none;
 }
+
+.ui-mode-main {
+  position: relative;
+  min-width: 0;
+}
+
+.ui-mode-show-tests {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 10;
+  background: var(--vscode-sideBar-background);
+  border: 1px solid var(--vscode-panel-border);
+}
