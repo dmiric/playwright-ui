@@ -24,6 +24,7 @@ import {
   appendChange,
   appendReview,
   coverage,
+  visualDiffs,
   defaultDbPath,
   listActions,
   listChanges,
@@ -141,6 +142,10 @@ const server = http.createServer(async (request, response) => {
     }
     if (request.method === 'GET' && url.pathname === '/coverage') {
       json(response, 200, coverage(db));
+      return;
+    }
+    if (request.method === 'GET' && url.pathname === '/diffs') {
+      json(response, 200, { diffs: visualDiffs(db) });
       return;
     }
     if (request.method === 'GET' && url.pathname === '/actions') {

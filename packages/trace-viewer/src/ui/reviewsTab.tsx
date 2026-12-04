@@ -15,7 +15,7 @@
  */
 
 import * as React from 'react';
-import { fetchCoverage, reviewsChangedEvent, updateReview, useReviews, type Coverage, type Review } from './review';
+import { fetchCoverage, fetchDiffs, reviewsChangedEvent, updateReview, useReviews, type Coverage, type Review, type VisualDiff } from './review';
 
 type ReviewFilter = 'all' | 'open' | 'fixed' | 'verified';
 
@@ -23,11 +23,14 @@ export const ReviewsTab: React.FunctionComponent = () => {
   const reviews = useReviews();
   const [filter, setFilter] = React.useState<ReviewFilter>('open');
   const [coverage, setCoverage] = React.useState<Coverage | undefined>();
+  const [diffs, setDiffs] = React.useState<VisualDiff[]>([]);
   const [status, setStatus] = React.useState('Loading…');
 
   const reloadCoverage = React.useCallback(async () => {
     try {
-      setCoverage(await fetchCoverage());
+      const [nextCoverage, nextDiffs] = await Promise.all([fetchCoverage(), fetchDiffs()]);
+      setCoverage(nextCoverage);
+      setDiffs(nextDiffs);
       setStatus('');
     } catch {
       setStatus('Review service unavailable');
@@ -82,6 +85,10 @@ export const ReviewsTab: React.FunctionComponent = () => {
     {coverage?.changedRoutes.some(route => !route.covered) && <div className='reviews-coverage'>
       <div className='reviews-tab-title'>Changes without journey coverage</div>
       {coverage.changedRoutes.filter(route => !route.covered).map(route => <div className='reviews-tab-status' key={route.changeId + route.route}>{route.route} · {route.changeId}</div>)}
+    </div>}
+    {!!diffs.length && <div className='reviews-coverage'>
+      <div className='reviews-tab-title'>Screenshot changes</div>
+      {diffs.map(diff => <div className='reviews-tab-status' key={diff.actionKey}>{diff.url || diff.actionKey}</div>)}
     </div>}
     {!!coverage?.orphanReviews.length && <div className='reviews-coverage'>
       <div className='reviews-tab-title'>Reviews whose action is gone</div>

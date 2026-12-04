@@ -24,7 +24,8 @@ A review drawer sits at the bottom of the preview pane:
 The **Reviews** tab next to **Annotations** shows the whole ledger, with open and
 resolved entries. **All reviews** in the drawer switches to that tab. Tests and
 steps with open observations get a small count badge. The tab has open/fixed/
-verified filters and lifecycle buttons: Acknowledge, Verify and Wont fix.
+verified filters and lifecycle buttons: Acknowledge, Verify and Wont fix. It also
+lists screenshot changes and coverage gaps.
 
 The drawer and tab use the selected action. The URL comes from the journey
 step's `_qa` attachment; a child action inherits the parent step's URL. If no URL

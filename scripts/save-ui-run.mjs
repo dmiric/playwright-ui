@@ -22,6 +22,7 @@
 //   node /path/to/playwright-ui/scripts/save-ui-run.mjs --grep @journey
 
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -165,9 +166,10 @@ function buildQaRun(messages) {
         steps = [];
         stepsByTest.set(key, steps);
       }
-      steps.push({ title: message.params.step.title, url: '' });
+      steps.push({ title: message.params.step.title, url: '', actionId: '', screenshotHash: '' });
     }
   }
+  const lastScreenshot = new Map();
   for (const message of messages) {
     if (message.method !== 'onAttach')
       continue;
@@ -176,6 +178,10 @@ function buildQaRun(messages) {
     if (!steps)
       continue;
     for (const attachment of message.params.attachments || []) {
+      if (attachment.contentType?.startsWith('image/') && attachment.name !== '_qa') {
+        lastScreenshot.set(message.params.testId, attachment);
+        continue;
+      }
       if (attachment.name !== '_qa' || !attachment.base64)
         continue;
       try {
@@ -183,6 +189,16 @@ function buildQaRun(messages) {
         const step = steps.find(step => step.title === body.step);
         if (step && body.url)
           step.url = body.url;
+        if (step && body.actionId)
+          step.actionId = body.actionId;
+        if (step && body.screenshotHash)
+          step.screenshotHash = body.screenshotHash;
+        const screenshot = lastScreenshot.get(message.params.testId);
+        if (step && !step.screenshotHash && screenshot) {
+          const buffer = screenshot.base64 ? Buffer.from(screenshot.base64, 'base64') : screenshot.path ? fs.readFileSync(path.resolve(outputDir, screenshot.path)) : undefined;
+          if (buffer)
+            step.screenshotHash = createHash('sha256').update(buffer).digest('hex');
+        }
       } catch {
       }
     }
@@ -193,7 +209,7 @@ function buildQaRun(messages) {
     if (!test)
       continue;
     for (const step of steps) {
-      const actionKey = `${test.displayTitle}::${step.title}::${step.title}`;
+      const actionKey = `${test.displayTitle}::${step.title}::${step.actionId || step.title}`;
       actions.push({
         testKey: key,
         testTitle: test.displayTitle,
@@ -203,6 +219,7 @@ function buildQaRun(messages) {
         actionKey,
         url: step.url,
         route: '',
+        screenshotHash: step.screenshotHash,
       });
     }
   }

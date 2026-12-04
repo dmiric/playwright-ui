@@ -22,7 +22,7 @@ export type QaContextValue = QaStateData & {
   markStepOpened: (key: string) => void;
 };
 
-const emptyState: QaStateData = { tests: new Map(), steps: new Map(), urls: new Map() };
+const emptyState: QaStateData = { tests: new Map(), steps: new Map(), urls: new Map(), actionIds: new Map() };
 export const QaContext = React.createContext<QaContextValue | undefined>(undefined);
 
 export const QaProvider: React.FunctionComponent<{ children: React.ReactNode }> = ({ children }) => {

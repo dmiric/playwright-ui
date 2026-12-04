@@ -78,13 +78,16 @@ Add a hidden attachment to each journey step:
 
 ```ts
 await step.attach('_qa', {
-  body: JSON.stringify({ url: page.url(), step: step.title }),
+  body: JSON.stringify({ url: page.url(), step: step.title, actionId: 'stable-action-id' }),
   contentType: 'application/json',
 });
 ```
 
 Attachments whose name starts with `_` are already hidden from the Attachments
-tab. The index uses the URL and step title to match the manifest.
+tab. The index uses the URL and step title to match the manifest. `actionId` is
+optional but makes review keys stable when a step title changes. The screenshot
+attached before `_qa` is hashed for visual diff detection; the normal
+`attachScreenshot` helper already attaches it first.
 
 ## Marks
 

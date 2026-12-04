@@ -232,6 +232,87 @@ export function coverage(db) {
   };
 }
 
+export function visualDiffs(db) {
+  const rows = db.prepare("SELECT * FROM actions WHERE screenshot_hash IS NOT NULL AND screenshot_hash != '' ORDER BY action_key, run_id").all();
+  const byKey = new Map();
+  for (const row of rows) {
+    let list = byKey.get(row.action_key);
+    if (!list) {
+      list = [];
+      byKey.set(row.action_key, list);
+    }
+    list.push(row);
+  }
+  const diffs = [];
+  for (const [actionKey, list] of byKey) {
+    const uniqueRuns = [...new Map(list.map(row => [row.run_id, row])).values()];
+    if (uniqueRuns.length < 2)
+      continue;
+    const current = uniqueRuns[uniqueRuns.length - 1];
+    const previous = uniqueRuns[uniqueRuns.length - 2];
+    if (current.screenshot_hash === previous.screenshot_hash)
+      continue;
+    diffs.push({
+      actionKey,
+      url: current.url,
+      previousRun: previous.run_id,
+      currentRun: current.run_id,
+      previousHash: previous.screenshot_hash,
+      currentHash: current.screenshot_hash,
+    });
+  }
+  return diffs;
+}
+
+export function affectedJourneys(db) {
+  const changes = listChanges(db, { status: 'open' });
+  const actions = db.prepare('SELECT * FROM actions ORDER BY test_key, step_title').all();
+  const tests = new Map();
+  const uncovered = [];
+
+  const add = (action, change) => {
+    let test = tests.get(action.test_key);
+    if (!test) {
+      test = { testKey: action.test_key, testTitle: action.test_title, file: action.file, changes: new Set(), actions: new Map() };
+      tests.set(action.test_key, test);
+    }
+    test.changes.add(change.id);
+    test.actions.set(action.action_key, {
+      actionKey: action.action_key,
+      stepTitle: action.step_title,
+      actionTitle: action.action_title,
+      url: action.url,
+      reasons: [...(test.actions.get(action.action_key)?.reasons ?? []), change.summary],
+    });
+  };
+
+  for (const change of changes) {
+    let matched = false;
+    for (const action of actions) {
+      const matchesRoute = change.routes.some(route => routeMatches(route, action.url || action.route));
+      const matchesAction = change.actions.some(value => value === action.action_title || value === action.action_key);
+      const matchesTest = change.tests.some(value => value === action.test_key || value === action.test_title);
+      if (matchesRoute || matchesAction || matchesTest) {
+        add(action, change);
+        matched = true;
+      }
+    }
+    for (const route of change.routes) {
+      const routeMatched = actions.some(action => routeMatches(route, action.url || action.route));
+      if (!routeMatched)
+        uncovered.push({ changeId: change.id, route });
+    }
+    if (!matched && !change.routes.length)
+      uncovered.push({ changeId: change.id, route: null });
+  }
+
+  return {
+    changes: changes.map(change => ({ id: change.id, summary: change.summary, routes: change.routes, tests: change.tests, actions: change.actions })),
+    tests: [...tests.values()].map(test => ({ ...test, changes: [...test.changes], actions: [...test.actions.values()] })),
+    uncovered,
+  };
+}
+
 export function exportChanges(db, file = db.__qaFile ?? defaultDbPath()) {
   const target = path.join(path.dirname(file), 'changes.json');
   const changes = listChanges(db);

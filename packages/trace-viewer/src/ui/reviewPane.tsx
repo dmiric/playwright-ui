@@ -18,7 +18,7 @@ import * as React from 'react';
 import type { ActionEntry } from '@isomorphic/trace/entries';
 import type { TraceModel } from '@isomorphic/trace/traceModel';
 import { ToolbarButton } from '@web/components/toolbarButton';
-import { findQaStepUrl } from './qa';
+import { findQaStepId, findQaStepUrl } from './qa';
 import { useQa } from './qaContext';
 import { reviewsChangedEvent, saveReview } from './review';
 import './reviewPane.css';
@@ -43,7 +43,8 @@ export const ReviewPane: React.FunctionComponent<{
   }, [model, action]);
   const stepTitle = step?.title ?? action?.title ?? '';
   const testTitle = model?.title ?? '';
-  const actionKey = `${testTitle}::${stepTitle}::${action?.title ?? ''}`;
+  const actionId = findQaStepId(qa, testTitle, stepTitle);
+  const actionKey = `${testTitle}::${stepTitle}::${actionId ?? action?.title ?? ''}`;
   const selectedUrl = findQaStepUrl(qa, testTitle, stepTitle) ?? '';
 
   React.useEffect(() => {

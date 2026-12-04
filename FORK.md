@@ -30,7 +30,7 @@ protocol that is not stable across releases.
 |---|---|
 | M0 | Done: the fork builds and the stock UI loads from it |
 | M3 | In progress: full screen toggle done; pane collapse and review mode remain |
-| M4 | Assets path done; `ui-v1.63.0-jh.21` is ready for the Junior Hub handoff |
+| M4 | Assets path done; `ui-v1.63.0-jh.22` is ready for the Junior Hub handoff |
 | M1, M2, M5 | Dropped: the Documentation tab is not part of the UI |
 
 ## Build
@@ -108,6 +108,8 @@ merge:
 | `scripts/qa-review-server.mjs` | SQLite-backed QA service |
 | `scripts/qa-db.mjs` | SQLite schema and data layer |
 | `scripts/qa-review.mjs` | Agent review queue CLI |
+| `scripts/qa-affected.mjs` | Affected-journey selection |
+| `scripts/qa-diff.mjs` | Screenshot hash diff |
 | `packages/trace-viewer/src/ui/reviewPane.tsx` | Preview review drawer |
 | `packages/trace-viewer/src/ui/reviewsTab.tsx` | Review ledger tab |
 | `packages/web/src/components/treeView.tsx` | Opt-in per-item class and selection-scroll control |

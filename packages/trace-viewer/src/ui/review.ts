@@ -47,6 +47,15 @@ export type ReviewInput = {
   evidence?: Record<string, unknown>;
 };
 
+export type VisualDiff = {
+  actionKey: string;
+  url: string;
+  previousRun: string;
+  currentRun: string;
+  previousHash: string;
+  currentHash: string;
+};
+
 export type Coverage = {
   changedRoutes: { changeId: string, route: string, covered: boolean, actions: string[] }[];
   orphanReviews: string[];
@@ -92,6 +101,13 @@ export async function updateReview(id: string, patch: { status?: string, agentNo
 
 export async function resolveReview(id: string, agentNote = ''): Promise<Review> {
   return updateReview(id, { status: 'verified', agentNote });
+}
+
+export async function fetchDiffs(): Promise<VisualDiff[]> {
+  const response = await fetch(reviewEndpoint() + '/diffs', { cache: 'no-cache', headers: { 'x-pw-serviceworker': 'skip' } });
+  if (!response.ok)
+    throw new Error(`Diffs returned ${response.status}`);
+  return (await response.json()).diffs ?? [];
 }
 
 export async function fetchCoverage(): Promise<Coverage> {

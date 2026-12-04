@@ -26,6 +26,7 @@ pinned to Playwright `1.63.0`; the `jh.N` suffix is the fork build.
 | `jh.19` | 2026-12-04 | SQLite QA data layer, lifecycle, review CLI and coverage |
 | `jh.20` | 2026-12-04 | Review/change links, evidence, coverage UI and run indexing |
 | `jh.21` | 2026-12-04 | Review badges, progress filters and lifecycle controls |
+| `jh.22` | 2026-12-04 | Affected journeys, stable action ids and screenshot diff |
 
 The architecture and file ownership are in [FORK.md](../FORK.md). Feature notes
 are in [SAVED-RUN.md](SAVED-RUN.md), [SCREENSHOT-COPY.md](SCREENSHOT-COPY.md),

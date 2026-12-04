@@ -1,6 +1,6 @@
 # QA data and review lifecycle
 
-Date: 4 Dec 2026. Status: **SQLite, coverage and review progress in UI build 1.63.0-jh.21**.
+Date: 4 Dec 2026. Status: **SQLite, coverage, affected-run and visual diff support in UI build 1.63.0-jh.22**.
 
 ## In plain terms
 
@@ -86,8 +86,37 @@ review counts appear on tests and action steps; the tab has status filters and
 Acknowledge/Verify/Wont-fix controls.
 
 The save command now indexes saved-run steps and `_qa` URLs into the `actions`
-table (`save-ui-run.mjs --qa-db qa/qa.db`). Coverage therefore uses actual saved
-runs rather than manifest guesses.
+table (`save-ui-run.mjs --qa-db qa/qa.db`). It also hashes the image attachment
+that precedes a step's `_qa` record. Coverage therefore uses actual saved runs
+rather than manifest guesses.
+
+## Affected journeys
+
+```bash
+node scripts/qa-affected.mjs --db qa/qa.db
+node scripts/qa-affected.mjs --db qa/qa.db --command
+node scripts/qa-affected.mjs --db qa/qa.db --json
+```
+
+The command maps open changes to indexed actions by route, test or action, lists
+uncovered routes, and can print a `playwright test --grep` command.
+
+## Screenshot changes
+
+`qa-diff.mjs` compares the latest two screenshot hashes per action. The Reviews
+tab shows them under *Screenshot changes*.
+
+```bash
+node scripts/qa-diff.mjs --db qa/qa.db
+```
+
+A hash is only available when the step has an image attachment before its `_qa`
+record. The normal `attachScreenshot` + `_qa` order satisfies this.
+
+## Stable action ids
+
+The `_qa` body may include `actionId`. When present it becomes the final part of
+the action key and the review reference; otherwise the step title is used.
 
 ## Limits
 
