@@ -1,6 +1,6 @@
 # Mobile UI layout
 
-Date: 4 Dec 2026. Status: **implemented in UI build 1.63.0-jh.27**.
+Date: 4 Dec 2026. Status: **implemented in UI build 1.63.0-jh.28**.
 
 ## In plain terms
 
@@ -10,8 +10,10 @@ button. The trace uses the full width.
 
 The Workbench timeline is not rendered below 700px. It is removed from the
 layout, not just covered with CSS. The page preview fills the remaining width
-and height. The Review drawer starts collapsed, and when the bottom panel is
-shown it contains only the Reviews tab.
+and height. The Review drawer starts collapsed and opens when its bar is tapped.
+The Review bar and the bottom Reviews tab are separate vertical rows. The
+snapshot toolbar starts hidden on narrow screens and can be shown from the
+chevron at the top-right.
 
 ![Mobile layout](../m0/screenshot-mobile.png)
 
@@ -26,8 +28,10 @@ shown it contains only the Reviews tab.
 - Hide buttons in each open panel's toolbar.
 - Timeline hidden on narrow screens.
 - Snapshot fills the available width and height.
-- Review drawer collapsed by default.
+- Snapshot toolbar hidden by default; chevron at top-right shows it.
+- Review drawer collapsed by default; tapping its bar opens it.
 - Bottom properties panel contains only Reviews on narrow screens.
+- Left-side collapse buttons are 38px touch targets on narrow screens.
 - The sidebars remain resizable on wider screens.
 
 ## Requirement

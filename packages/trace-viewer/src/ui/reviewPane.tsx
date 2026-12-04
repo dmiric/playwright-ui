@@ -110,7 +110,11 @@ export const ReviewPane: React.FunctionComponent<{
   };
 
   return <div className={`review-pane ${expanded ? 'expanded' : 'collapsed'}`} data-testid='review-pane'>
-    <div className='review-pane-header'>
+    <div className='review-pane-header' onClick={event => {
+      if ((event.target as HTMLElement).closest('button'))
+        return;
+      setExpanded(!expanded);
+    }}>
       <span className='codicon codicon-comment-discussion' />
       <span className='review-pane-title'>Review</span>
       {!expanded && <span className='review-pane-summary'>{action ? `${action.title} · ${url || 'no page URL'}` : 'Select an action'}</span>}

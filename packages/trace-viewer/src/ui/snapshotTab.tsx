@@ -55,8 +55,10 @@ export const SnapshotTabsView: React.FunctionComponent<{
   playback: PlaybackState,
   isFullscreen?: boolean,
   isNarrowScreen?: boolean;
+  hideToolbar?: boolean;
+  onToggleToolbar?: () => void;
   onToggleFullscreen?: () => void,
-}> = ({ action, model, sdkLanguage, testIdAttributeName, isInspecting, setIsInspecting, highlightedElement, setHighlightedElement, playback, isFullscreen, isNarrowScreen, onToggleFullscreen }) => {
+}> = ({ action, model, sdkLanguage, testIdAttributeName, isInspecting, setIsInspecting, highlightedElement, setHighlightedElement, playback, isFullscreen, isNarrowScreen, hideToolbar, onToggleToolbar, onToggleFullscreen }) => {
   const [snapshotTab, setSnapshotTab] = React.useState<'action'|'before'|'after'>('action');
 
   const [shouldPopulateCanvasFromScreenshot] = useSetting('shouldPopulateCanvasFromScreenshot', false);
@@ -82,7 +84,8 @@ export const SnapshotTabsView: React.FunctionComponent<{
   const snapshotUrls = React.useMemo((): SnapshotUrls | undefined => snapshotInfoUrl !== undefined ? { snapshotInfoUrl, snapshotUrl, popoutUrl } : undefined, [snapshotInfoUrl, snapshotUrl, popoutUrl]);
 
   return <div className='snapshot-tab vbox'>
-    <Toolbar>
+    {hideToolbar && <div className='snapshot-toolbar-show'><ToolbarButton icon='chevron-down' title='Show snapshot toolbar' onClick={onToggleToolbar} /></div>}
+    {!hideToolbar && <Toolbar>
       <ToolbarButton className='pick-locator' title='Pick locator' icon='target' disabled={displayAriaMode} toggled={isInspecting} onClick={() => setIsInspecting(!isInspecting)} />
       <div className='hbox' style={{ height: '100%' }} role='tablist'>
         {(['action', 'before', 'after'] as const).map(tab => {
@@ -104,12 +107,13 @@ export const SnapshotTabsView: React.FunctionComponent<{
           injectedScript.consoleApi.install();
         });
       }} />
+      {onToggleToolbar && <ToolbarButton icon='chevron-up' title='Hide snapshot toolbar' onClick={onToggleToolbar} />}
       {onToggleFullscreen && <ToolbarButton
         icon={isFullscreen ? 'screen-normal' : 'screen-full'}
         title={isFullscreen ? 'Exit full screen' : 'Full screen'}
         testId='fullscreen-toggle'
         onClick={onToggleFullscreen} />}
-    </Toolbar>
+    </Toolbar>}
     {displayAriaMode && <AriaModeView
       model={model}
       target={ariaModeTargets[snapshotTab]}

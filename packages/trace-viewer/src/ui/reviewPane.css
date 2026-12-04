@@ -1,4 +1,6 @@
 .review-pane {
+  position: relative;
+  z-index: 1;
   flex: none;
   border-top: 1px solid var(--vscode-panel-border);
   background: var(--vscode-panel-background, var(--vscode-sideBar-background));

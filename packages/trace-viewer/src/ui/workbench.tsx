@@ -102,6 +102,7 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
   const [isNarrowScreen, setIsNarrowScreen] = React.useState(() => window.matchMedia('(max-width: 700px)').matches);
   const [isActionsCollapsed, setIsActionsCollapsed] = React.useState(() => window.innerWidth < 700);
   const [isPropertiesCollapsed, setIsPropertiesCollapsed] = React.useState(() => window.innerWidth < 700);
+  const [isSnapshotToolbarHidden, setIsSnapshotToolbarHidden] = React.useState(() => window.innerWidth < 700);
 
   React.useEffect(() => {
     const media = window.matchMedia('(max-width: 700px)');
@@ -431,6 +432,8 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
                 playback={playback}
                 isFullscreen={isFullscreen}
                 isNarrowScreen={isNarrowScreen}
+                hideToolbar={isSnapshotToolbarHidden}
+                onToggleToolbar={() => setIsSnapshotToolbarHidden(!isSnapshotToolbarHidden)}
                 onToggleFullscreen={onToggleFullscreen} />
             </div>
             <ReviewPane action={activeAction} model={model} onOpenReviews={() => selectPropertiesTab('reviews')} />
@@ -438,7 +441,7 @@ const PartitionedWorkbench: React.FunctionComponent<WorkbenchProps & { partition
           sidebar={
             <TabbedPane
               tabs={[actionsTab, metadataTab]}
-              rightToolbar={[actionsFilterWithCount, <ToolbarButton key='hide-actions' icon='layout-sidebar-left-off' title='Hide actions' onClick={() => setIsActionsCollapsed(true)} />]}
+              rightToolbar={[actionsFilterWithCount, <ToolbarButton key='hide-actions' className='workbench-sidebar-collapse' icon='layout-sidebar-left-off' title='Hide actions' onClick={() => setIsActionsCollapsed(true)} />]}
               selectedTab={selectedNavigatorTab}
               setSelectedTab={setSelectedNavigatorTab}
             />

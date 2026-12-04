@@ -527,7 +527,7 @@ export const UIModeView: React.FC<{}> = ({
           <div style={{ position: 'relative' }}>
             <ToolbarButton icon={'terminal'} title={'Toggle output — ' + (isMac ? '⌃`' : 'Ctrl + `')} toggled={isShowingOutput} errorBadge={outputContainsError ? 'Output contains error' : undefined} onClick={() => { setIsShowingOutput(!isShowingOutput); }} />
           </div>
-          <ToolbarButton icon='layout-sidebar-left-off' title='Hide test list' onClick={() => setIsTestsSidebarCollapsed(true)} />
+          <ToolbarButton className='ui-mode-sidebar-collapse' icon='layout-sidebar-left-off' title='Hide test list' onClick={() => setIsTestsSidebarCollapsed(true)} />
           {!hasBrowsers && <ToolbarButton icon='lightbulb-autofix' style={{ color: 'var(--vscode-list-warningForeground)' }} title='Playwright browsers are missing' onClick={openInstallDialog} />}
         </Toolbar>
         <FiltersView

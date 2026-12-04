@@ -15,6 +15,7 @@
 */
 
 .snapshot-tab {
+  position: relative;
   align-items: stretch;
   outline: none;
   overflow: hidden;
@@ -123,4 +124,13 @@ iframe.snapshot-visible[name=snapshot] {
 .snapshot-tab .cm-wrapper {
   line-height: 23px;
   margin-right: 4px;
+}
+
+.snapshot-toolbar-show {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 10;
+  background: var(--vscode-sideBar-background);
+  border: 1px solid var(--vscode-panel-border);
 }
