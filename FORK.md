@@ -30,7 +30,7 @@ protocol that is not stable across releases.
 |---|---|
 | M0 | Done: the fork builds and the stock UI loads from it |
 | M3 | In progress: full screen toggle done; pane collapse and review mode remain |
-| M4 | Assets path done; `ui-v1.63.0-jh.18` is ready for the Junior Hub handoff |
+| M4 | Assets path done; `ui-v1.63.0-jh.19` is ready for the Junior Hub handoff |
 | M1, M2, M5 | Dropped: the Documentation tab is not part of the UI |
 
 ## Build
@@ -105,7 +105,9 @@ merge:
 | `packages/trace-viewer/src/ui/qa.ts` | QA manifest, route matching and saved index |
 | `packages/trace-viewer/src/ui/qaContext.tsx` | QA marks and opened state |
 | `scripts/qa-change.mjs` | Append-only QA ledger CLI |
-| `scripts/qa-review-server.mjs` | Local review ledger service |
+| `scripts/qa-review-server.mjs` | SQLite-backed QA service |
+| `scripts/qa-db.mjs` | SQLite schema and data layer |
+| `scripts/qa-review.mjs` | Agent review queue CLI |
 | `packages/trace-viewer/src/ui/reviewPane.tsx` | Preview review drawer |
 | `packages/trace-viewer/src/ui/reviewsTab.tsx` | Review ledger tab |
 | `packages/web/src/components/treeView.tsx` | Opt-in per-item class and selection-scroll control |
@@ -154,7 +156,8 @@ loaded from this build. The M3 full screen toggle is in
 [docs/SAVED-RUN.md](docs/SAVED-RUN.md), tag grouping in
 [docs/TREE-GROUPING.md](docs/TREE-GROUPING.md), and QA marks in
 [docs/QA-MARKS.md](docs/QA-MARKS.md), and reviews in
-[docs/REVIEWS.md](docs/REVIEWS.md). The harness is in `m0/`.
+[docs/REVIEWS.md](docs/REVIEWS.md), and data ownership in
+[docs/QA-DATA.md](docs/QA-DATA.md). The harness is in `m0/`.
 
 The remaining milestones are in BRIEF.md §5. The distribution and change loop
 is in [docs/DISTRIBUTION.md](docs/DISTRIBUTION.md), and the rebase procedure for

@@ -1,6 +1,6 @@
 # QA change markers
 
-Date: 3 Dec 2026. Status: **implemented in UI build 1.63.0-jh.17**.
+Date: 3 Dec 2026. Status: **implemented in UI build 1.63.0-jh.19**.
 
 ## In plain terms
 
@@ -18,17 +18,17 @@ rewrite the file.
 ```bash
 cd /home/node/work/juniorhub/apps/site
 node /home/node/work/playwright-ui/scripts/qa-change.mjs \
-  --summary "Contact page headline changed" \
+  --db qa/qa.db --summary "Contact page headline changed" \
   --route "/contact.html"
 
 node /home/node/work/playwright-ui/scripts/qa-change.mjs \
-  --summary "Payout confirmation copy changed" \
+  --db qa/qa.db --summary "Payout confirmation copy changed" \
   --test "run-cohort-and-payout.e2e.spec.ts::runs the cohort and requests the payout" \
   --action "Requests the payout"
 ```
 
-The command appends an entry, keeps older entries, writes atomically and prints
-the new id:
+The command appends to SQLite, keeps older entries, exports `qa/changes.json`
+for the UI preload, and prints the new id:
 
 ```json
 {
@@ -52,13 +52,13 @@ Useful commands:
 
 ```bash
 # Show unresolved entries
-node /home/node/work/playwright-ui/scripts/qa-change.mjs --list
+node /home/node/work/playwright-ui/scripts/qa-change.mjs --db qa/qa.db --list
 
 # Retire an entry after review
-node /home/node/work/playwright-ui/scripts/qa-change.mjs --resolve <id>
+node /home/node/work/playwright-ui/scripts/qa-change.mjs --db qa/qa.db --resolve <id>
 
 # Preview without writing
-node /home/node/work/playwright-ui/scripts/qa-change.mjs --summary "..." --route "..." --dry-run
+node /home/node/work/playwright-ui/scripts/qa-change.mjs --db qa/qa.db --summary "..." --route "..." --dry-run
 ```
 
 - `routes` match the URL each journey step visited.

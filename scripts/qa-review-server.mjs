@@ -15,53 +15,47 @@
  * limitations under the License.
  */
 
-// Small local ledger service for UI review observations.
-//   node scripts/qa-review-server.mjs --file qa/reviews.json --port 4310
+// SQLite-backed QA service for changes, reviews, coverage and run actions.
+//   node scripts/qa-review-server.mjs --db qa/qa.db --port 4310
 
-import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import {
+  appendChange,
+  appendReview,
+  coverage,
+  defaultDbPath,
+  listActions,
+  listChanges,
+  listReviews,
+  openQaDb,
+  recordRun,
+  resolveChange,
+  updateReview,
+} from './qa-db.mjs';
 
 const options = {
-  file: path.join(process.cwd(), 'qa', 'reviews.json'),
+  db: defaultDbPath(),
   port: 4310,
   host: '127.0.0.1',
 };
 for (let i = 2; i < process.argv.length; ++i) {
   const arg = process.argv[i];
-  if (arg === '--file')
-    options.file = path.resolve(process.argv[++i]);
+  if (arg === '--db')
+    options.db = path.resolve(process.argv[++i]);
   else if (arg === '--port')
     options.port = Number(process.argv[++i]);
   else if (arg === '--host')
     options.host = process.argv[++i];
   else if (arg === '--help' || arg === '-h') {
-    console.log('Usage: qa-review-server.mjs [--file <path>] [--port <port>] [--host <host>]');
+    console.log('Usage: qa-review-server.mjs [--db <path>] [--port <port>] [--host <host>]');
     process.exit(0);
   } else {
     throw new Error(`Unknown argument: ${arg}`);
   }
 }
 
-function readLedger() {
-  if (!fs.existsSync(options.file))
-    return { version: 1, reviews: [] };
-  const ledger = JSON.parse(fs.readFileSync(options.file, 'utf8'));
-  ledger.version ??= 1;
-  ledger.reviews ??= [];
-  return ledger;
-}
-
-function writeLedger(ledger) {
-  fs.mkdirSync(path.dirname(options.file), { recursive: true });
-  const temp = options.file + '.tmp';
-  fs.writeFileSync(temp, JSON.stringify(ledger, null, 2) + '\n');
-  fs.renameSync(temp, options.file);
-}
-
-function slug(text) {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'review';
-}
+const db = openQaDb(options.db);
 
 function json(response, status, body) {
   const data = JSON.stringify(body);
@@ -81,7 +75,7 @@ function readBody(request) {
     let body = '';
     request.on('data', chunk => {
       body += chunk;
-      if (body.length > 1024 * 1024)
+      if (body.length > 2 * 1024 * 1024)
         reject(new Error('Request body too large'));
     });
     request.on('end', () => {
@@ -103,14 +97,19 @@ const server = http.createServer(async (request, response) => {
       'access-control-allow-methods': 'GET, POST, PATCH, OPTIONS',
       'access-control-allow-headers': 'content-type, x-pw-serviceworker',
       'access-control-allow-private-network': 'true',
-    'access-control-allow-private-network': 'true',
     });
     response.end();
     return;
   }
   try {
     if (request.method === 'GET' && url.pathname === '/reviews') {
-      json(response, 200, readLedger());
+      const reviews = listReviews(db, {
+        status: url.searchParams.get('status') ?? undefined,
+        open: url.searchParams.get('open') === '1',
+        url: url.searchParams.get('url') ?? undefined,
+        actionKey: url.searchParams.get('actionKey') ?? undefined,
+      });
+      json(response, 200, { version: 1, reviews });
       return;
     }
     if (request.method === 'POST' && url.pathname === '/reviews') {
@@ -119,43 +118,38 @@ const server = http.createServer(async (request, response) => {
         json(response, 400, { error: 'observation and actionKey are required' });
         return;
       }
-      const ledger = readLedger();
-      const now = new Date().toISOString();
-      const review = {
-        id: `${now.slice(0, 19).replace(/[:T]/g, '-')}-${slug(body.observation)}`,
-        createdAt: now,
-        testTitle: body.testTitle ?? '',
-        stepTitle: body.stepTitle ?? '',
-        actionTitle: body.actionTitle ?? '',
-        actionKey: body.actionKey,
-        url: body.url ?? '',
-        observation: body.observation,
-        status: 'open',
-        resolvedAt: null,
-        agentNote: null,
-      };
-      ledger.reviews.push(review);
-      writeLedger(ledger);
-      json(response, 201, review);
+      json(response, 201, appendReview(db, body));
       return;
     }
     if (request.method === 'PATCH' && url.pathname.startsWith('/reviews/')) {
       const id = decodeURIComponent(url.pathname.slice('/reviews/'.length));
+      json(response, 200, updateReview(db, id, await readBody(request)));
+      return;
+    }
+    if (request.method === 'GET' && url.pathname === '/changes') {
+      json(response, 200, { version: 1, changes: listChanges(db, { status: url.searchParams.get('status') ?? undefined }) });
+      return;
+    }
+    if (request.method === 'POST' && url.pathname === '/changes') {
+      json(response, 201, appendChange(db, await readBody(request)));
+      return;
+    }
+    if (request.method === 'PATCH' && url.pathname.startsWith('/changes/')) {
+      const id = decodeURIComponent(url.pathname.slice('/changes/'.length));
+      json(response, 200, resolveChange(db, id));
+      return;
+    }
+    if (request.method === 'GET' && url.pathname === '/coverage') {
+      json(response, 200, coverage(db));
+      return;
+    }
+    if (request.method === 'GET' && url.pathname === '/actions') {
+      json(response, 200, { actions: listActions(db, url.searchParams.get('runId') ?? undefined) });
+      return;
+    }
+    if (request.method === 'POST' && url.pathname === '/runs') {
       const body = await readBody(request);
-      const ledger = readLedger();
-      const review = ledger.reviews.find(review => review.id === id);
-      if (!review) {
-        json(response, 404, { error: 'review not found' });
-        return;
-      }
-      if (body.status)
-        review.status = body.status;
-      if (body.status === 'resolved' && !review.resolvedAt)
-        review.resolvedAt = new Date().toISOString();
-      if (body.agentNote !== undefined)
-        review.agentNote = body.agentNote;
-      writeLedger(ledger);
-      json(response, 200, review);
+      json(response, 201, { id: recordRun(db, body) });
       return;
     }
     json(response, 404, { error: 'not found' });
@@ -165,6 +159,6 @@ const server = http.createServer(async (request, response) => {
 });
 
 server.listen(options.port, options.host, () => {
-  console.log(`Review ledger: http://${options.host}:${options.port}/reviews`);
-  console.log(`File: ${options.file}`);
+  console.log(`QA service: http://${options.host}:${options.port}`);
+  console.log(`SQLite: ${options.db}`);
 });

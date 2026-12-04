@@ -9,13 +9,13 @@ not changed here. Apply the update below in a Junior Hub session.
 
 | | |
 |---|---|
-| UI tag | `ui-v1.63.0-jh.18` |
-| UI commit | `04a2611` |
+| UI tag | `ui-v1.63.0-jh.19` |
+| UI commit | `PENDING` |
 | Playwright | `1.63.0` |
 | Artifact | `dist/playwright-ui/1.63.0/` |
 | Current Junior Hub vendor | `1.63.0-jh.9` (check `apps/site/vendor/playwright-ui/1.63.0/manifest.json`) |
 
-jh.18 includes the saved tree preload; tagged tests and their results appear
+jh.19 includes the saved tree preload; tagged tests and their results appear
 before live discovery finishes. See [SAVED-RUN.md](SAVED-RUN.md).
 
 ## Update steps
@@ -44,7 +44,7 @@ If the artifact directory is missing, rebuild it in the UI fork:
 ```bash
 cd /home/node/work/playwright-ui
 git fetch --tags
-git checkout ui-v1.63.0-jh.18
+git checkout ui-v1.63.0-jh.19
 ./scripts/package-trace-viewer.sh
 ```
 
@@ -105,8 +105,9 @@ mode without it and run the save afterwards, then reload the page.
 
 ## QA change markers
 
-The site-changing agent appends to `apps/site/qa/changes.json` with
-`scripts/qa-change.mjs`; the tool copies it to `ui-qa-changes.json`. Each journey step should also attach its page URL:
+The site-changing agent appends with `scripts/qa-change.mjs --db qa/qa.db`;
+the CLI exports `apps/site/qa/changes.json`, which the tool copies to
+`ui-qa-changes.json`. Each journey step should also attach its page URL:
 
 ```ts
 await step.attach('_qa', {
@@ -119,7 +120,7 @@ The normal UI asset sync must preserve three preload files:
 `ui-saved-run.jsonl`, `ui-saved-tree.jsonl` and `ui-qa-changes.json`. Extend the
 preservation map in `scripts/sync-pw-ui.mjs` to include all three.
 
-See [QA-MARKS.md](QA-MARKS.md) for the CLI, ledger and match rules.
+See [QA-MARKS.md](QA-MARKS.md) and [QA-DATA.md](QA-DATA.md) for the CLI, schema and match rules.
 
 ## Review observations
 
@@ -133,7 +134,7 @@ node /home/node/work/playwright-ui/scripts/qa-review-server.mjs \
 ```
 
 The UI defaults to `http://127.0.0.1:4310`. The service is local and has no
-authentication. The agent reads `qa/reviews.json`; resolving an entry uses
+authentication. The agent uses `qa-review.mjs` or the SQLite database; resolving an entry uses
 `PATCH /reviews/:id`.
 
 The review UI uses the `_qa` step attachment for the page URL. It also works

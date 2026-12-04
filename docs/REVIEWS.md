@@ -1,6 +1,6 @@
 # Page review observations
 
-Date: 4 Dec 2026. Status: **implemented in UI build 1.63.0-jh.18**.
+Date: 4 Dec 2026. Status: **implemented in UI builds 1.63.0-jh.18 and 1.63.0-jh.19**.
 
 ## In plain terms
 
@@ -36,7 +36,7 @@ Start the local review service from the app directory:
 ```bash
 cd /home/node/work/juniorhub/apps/site
 node /home/node/work/playwright-ui/scripts/qa-review-server.mjs \
-  --file qa/reviews.json --port 4310
+  --db qa/qa.db --port 4310
 ```
 
 The UI calls `http://127.0.0.1:4310/reviews` by default. The service is local
@@ -48,7 +48,7 @@ Endpoints:
 - `POST /reviews` — append observation;
 - `PATCH /reviews/:id` — resolve or add an agent note.
 
-The file is written atomically.
+The SQLite database is the source of truth; `qa/reviews.json` is an export.
 
 ## Ledger
 
@@ -73,8 +73,20 @@ The file is written atomically.
 }
 ```
 
-The agent can read `qa/reviews.json` directly. Resolve an entry after changing
-the page, optionally with an `agentNote`.
+The agent should use `qa-review.mjs` (below) or read the SQLite database. Verify
+an entry after the agent fixes it.
+
+## Agent CLI
+
+```bash
+node scripts/qa-review.mjs --db qa/qa.db --open --markdown
+node scripts/qa-review.mjs --db qa/qa.db --fix <id> --note "Changed the heading" --commit abc123
+```
+
+The statuses are `open`, `acknowledged`, `fixed`, `verified` and `wontfix`.
+The reviewer verifies; the agent fixes.
+
+See [QA-DATA.md](QA-DATA.md) for the schema and coverage endpoint.
 
 ## Limits
 

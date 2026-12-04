@@ -25,7 +25,7 @@ export const ReviewsTab: React.FunctionComponent = () => {
     try {
       const next = await fetchReviews();
       setReviews(next);
-      setStatus(`${next.filter(review => review.status === 'open').length} open · ${next.length} total`);
+      setStatus(`${next.filter(review => review.status !== 'verified' && review.status !== 'wontfix').length} open · ${next.length} total`);
     } catch (e) {
       setStatus('Review service unavailable');
     }
@@ -51,15 +51,17 @@ export const ReviewsTab: React.FunctionComponent = () => {
       </div>
       <div className='review-row-observation'>{review.observation}</div>
       <div className='review-row-actions'>
-        {review.status === 'open' ? <span className='review-row-open'>open</span> : <span className='review-row-resolved'>resolved</span>}
-        {review.status === 'open' && <button className='review-save' onClick={async () => {
+        {review.status === 'verified' || review.status === 'wontfix' ? <span className='review-row-resolved'>{review.status}</span> : <span className='review-row-open'>{review.status}</span>}
+        {review.status !== 'verified' && review.status !== 'wontfix' && <button className='review-save' onClick={async () => {
           try {
             await resolveReview(review.id);
             await reload();
           } catch {
             setStatus('Could not resolve review');
           }
-        }}>Resolve</button>}
+        }}>Verify</button>}
+        {review.agentNote && <span className='review-row-meta'>agent: {review.agentNote}</span>}
+        {review.commit && <span className='review-row-meta'>commit: {review.commit}</span>}
       </div>
     </div>)}
   </div>;

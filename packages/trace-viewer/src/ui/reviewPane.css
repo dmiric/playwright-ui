@@ -63,6 +63,14 @@
   color: var(--vscode-textLink-foreground);
 }
 
+.review-severity {
+  align-self: flex-start;
+  background: var(--vscode-dropdown-background);
+  color: var(--vscode-dropdown-foreground);
+  border: 1px solid var(--vscode-dropdown-border, var(--vscode-panel-border));
+  padding: 2px 4px;
+}
+
 .review-observation {
   flex: 1;
   min-height: 54px;

@@ -23,9 +23,14 @@ export type Review = {
   actionKey: string;
   url: string;
   observation: string;
-  status: 'open' | 'resolved';
+  status: 'open' | 'acknowledged' | 'fixed' | 'verified' | 'wontfix';
+  severity?: string;
   resolvedAt?: string | null;
+  verifiedAt?: string | null;
   agentNote?: string | null;
+  commit?: string | null;
+  changeId?: string | null;
+  evidence?: Record<string, unknown>;
 };
 
 export type ReviewInput = {
@@ -35,6 +40,8 @@ export type ReviewInput = {
   actionKey: string;
   url: string;
   observation: string;
+  severity?: string;
+  changeId?: string | null;
 };
 
 export function reviewEndpoint(): string {
@@ -68,7 +75,7 @@ export async function resolveReview(id: string, agentNote = ''): Promise<Review>
   const response = await fetch(reviewEndpoint() + '/reviews/' + encodeURIComponent(id), {
     method: 'PATCH',
     headers: { 'content-type': 'application/json', 'x-pw-serviceworker': 'skip' },
-    body: JSON.stringify({ status: 'resolved', agentNote }),
+    body: JSON.stringify({ status: 'verified', agentNote }),
   });
   if (!response.ok)
     throw new Error(await response.text() || `Review service returned ${response.status}`);

@@ -33,6 +33,7 @@ export const ReviewPane: React.FunctionComponent<{
   const [observation, setObservation] = React.useState('');
   const [url, setUrl] = React.useState('');
   const [status, setStatus] = React.useState('');
+  const [severity, setSeverity] = React.useState('normal');
   const [saving, setSaving] = React.useState(false);
 
   const step = React.useMemo(() => {
@@ -76,7 +77,7 @@ export const ReviewPane: React.FunctionComponent<{
     setSaving(true);
     setStatus('Saving…');
     try {
-      await saveReview({ testTitle, stepTitle, actionTitle: action.title ?? '', actionKey, url, observation: observation.trim() });
+      await saveReview({ testTitle, stepTitle, actionTitle: action.title ?? '', actionKey, url, observation: observation.trim(), severity });
       updateDraft('');
       setStatus('Saved');
       window.dispatchEvent(new Event(reviewsChangedEvent));
@@ -104,6 +105,12 @@ export const ReviewPane: React.FunctionComponent<{
     {expanded && <div className='review-pane-body'>
       {action ? <>
         <div className='review-target'>{action.title}{url ? <> · <a href={url} target='_blank' rel='noreferrer'>{url}</a></> : null}</div>
+        <select className='review-severity' value={severity} onChange={e => setSeverity(e.target.value)} aria-label='Severity'>
+          <option value='low'>Low</option>
+          <option value='normal'>Normal</option>
+          <option value='high'>High</option>
+          <option value='blocker'>Blocker</option>
+        </select>
         <textarea
           className='review-observation'
           placeholder='What did you observe on this page?'

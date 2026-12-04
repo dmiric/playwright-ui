@@ -23,6 +23,7 @@ pinned to Playwright `1.63.0`; the `jh.N` suffix is the fork build.
 | `jh.16` | 2026-12-03 | Use the action caret as the orange QA marker |
 | `jh.17` | 2026-12-03 | Append-only QA ledger CLI and per-change timestamps |
 | `jh.18` | 2026-12-04 | Preview review drawer, review ledger and Reviews tab |
+| `jh.19` | 2026-12-04 | SQLite QA data layer, lifecycle, review CLI and coverage |
 
 The architecture and file ownership are in [FORK.md](../FORK.md). Feature notes
 are in [SAVED-RUN.md](SAVED-RUN.md), [SCREENSHOT-COPY.md](SCREENSHOT-COPY.md),

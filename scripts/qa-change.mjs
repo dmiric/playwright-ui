@@ -15,16 +15,14 @@
  * limitations under the License.
  */
 
-// Append a QA change to the ledger. Run from the app directory:
+// Append a QA change to the SQLite ledger. Run from the app directory:
 //   node /path/to/playwright-ui/scripts/qa-change.mjs \
 //     --summary "Cohort page shows status" --route "/mentor/cohorts/:id"
 
-import fs from 'node:fs';
-import path from 'node:path';
+import { appendChange, defaultDbPath, listChanges, openQaDb, resolveChange } from './qa-db.mjs';
 
-const args = process.argv.slice(2);
 const options = {
-  file: path.join(process.cwd(), 'qa', 'changes.json'),
+  db: defaultDbPath(),
   summary: undefined,
   routes: [],
   tests: [],
@@ -36,16 +34,16 @@ const options = {
   dryRun: false,
 };
 
-for (let i = 0; i < args.length; ++i) {
-  const arg = args[i];
+for (let i = 2; i < process.argv.length; ++i) {
+  const arg = process.argv[i];
   const next = () => {
-    const value = args[++i];
+    const value = process.argv[++i];
     if (value === undefined || value.startsWith('--'))
       throw new Error(`${arg} requires a value`);
     return value;
   };
-  if (arg === '--file')
-    options.file = path.resolve(next());
+  if (arg === '--db')
+    options.db = next();
   else if (arg === '--summary')
     options.summary = next();
   else if (arg === '--route')
@@ -77,41 +75,27 @@ function usage() {
   qa-change.mjs --list
 
 Options:
-  --file <path>       Ledger path (default ./qa/changes.json)
-  --id <id>           Stable change id; defaults to a timestamped slug
+  --db <path>         SQLite ledger (default ./qa/qa.db)
+  --id <id>           Stable change id
   --created-at <iso>  Override the change timestamp
-  --dry-run           Print the result without writing
+  --dry-run           Print the entry without writing
 `);
   process.exit(0);
 }
 
-const now = new Date().toISOString();
-let ledger = { version: 1, updatedAt: now, changes: [] };
-if (fs.existsSync(options.file)) {
-  ledger = JSON.parse(fs.readFileSync(options.file, 'utf8'));
-  ledger.changes ??= [];
-}
-ledger.version ??= 1;
-
-for (const change of ledger.changes)
-  change.createdAt ??= ledger.updatedAt ?? now;
+const db = openQaDb(options.db);
 
 if (options.list) {
-  for (const change of ledger.changes) {
-    if (change.resolvedAt)
-      continue;
+  for (const change of listChanges(db, { status: 'open' })) {
     console.log(`${change.id}  ${change.createdAt}  ${change.summary}`);
+    for (const route of change.routes)
+      console.log(`  route ${route}`);
   }
   process.exit(0);
 }
 
 if (options.resolve) {
-  const change = ledger.changes.find(change => change.id === options.resolve);
-  if (!change)
-    throw new Error(`No change with id ${options.resolve}`);
-  change.resolvedAt = now;
-  ledger.updatedAt = now;
-  writeLedger(ledger, options.file, options.dryRun);
+  const change = resolveChange(db, options.resolve);
   console.log(`resolved ${change.id}`);
   process.exit(0);
 }
@@ -121,43 +105,18 @@ if (!options.summary)
 if (!options.routes.length && !options.tests.length && !options.actions.length)
   throw new Error('Provide at least one --route, --test or --action');
 
-const id = options.id ?? `${now.slice(0, 10)}-${slug(options.summary)}`;
-if (ledger.changes.some(change => change.id === id && !change.resolvedAt))
-  throw new Error(`An unresolved change with id ${id} already exists`);
-if (ledger.changes.some(change => change.id === id))
-  throw new Error(`Change id ${id} already exists; choose another --id`);
-
 const change = {
-  id,
-  createdAt: options.createdAt ?? now,
+  id: options.id,
+  createdAt: options.createdAt,
   summary: options.summary,
-  routes: options.routes.map(normalizeRoute),
+  routes: options.routes.map(route => route.startsWith('/') ? route : '/' + route),
   tests: options.tests,
   actions: options.actions,
-  resolvedAt: null,
 };
-ledger.changes.push(change);
-ledger.updatedAt = now;
-writeLedger(ledger, options.file, options.dryRun);
-console.log(`appended ${id}`);
-console.log(`ledger ${options.file}`);
-
-function normalizeRoute(route) {
-  return route.startsWith('/') ? route : '/' + route;
+if (options.dryRun) {
+  console.log(JSON.stringify(change, null, 2));
+  process.exit(0);
 }
-
-function slug(text) {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'change';
-}
-
-function writeLedger(value, file, dryRun) {
-  const content = JSON.stringify(value, null, 2) + '\n';
-  if (dryRun) {
-    process.stdout.write(content);
-    return;
-  }
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const temp = file + '.tmp';
-  fs.writeFileSync(temp, content);
-  fs.renameSync(temp, file);
-}
+const saved = appendChange(db, change);
+console.log(`appended ${saved.id}`);
+console.log(`ledger ${options.db}`);
