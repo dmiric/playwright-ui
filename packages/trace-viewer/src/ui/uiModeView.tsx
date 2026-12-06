@@ -162,6 +162,10 @@ export const UIModeView: React.FC<{}> = ({
   const [traceModel, setTraceModel] = React.useState<TraceModel | undefined>();
   const [isFullscreen, setIsFullscreen] = React.useState(false);
   const onRevealSource = React.useCallback(() => setRevealSource(true), [setRevealSource]);
+  const enterFullscreen = React.useCallback(() => {
+    setIsShowingOutput(false);
+    setIsFullscreen(true);
+  }, []);
   const toggleFullscreen = React.useCallback(() => {
     setIsFullscreen(value => {
       if (!value)
@@ -472,13 +476,16 @@ export const UIModeView: React.FC<{}> = ({
       } else if (e.code === 'F5') {
         e.preventDefault();
         runVisibleTests();
+      } else if (e.code === 'F9') {
+        e.preventDefault();
+        toggleFullscreen();
       }
     };
     addEventListener('keydown', onShortcutEvent);
     return () => {
       removeEventListener('keydown', onShortcutEvent);
     };
-  }, [runVisibleTests, reloadTests, testServerConnection, isShowingOutput]);
+  }, [runVisibleTests, reloadTests, testServerConnection, isShowingOutput, toggleFullscreen]);
 
   const dialogRef = React.useRef<HTMLDialogElement>(null);
   const openInstallDialog = React.useCallback((e: React.MouseEvent) => {
@@ -522,9 +529,15 @@ export const UIModeView: React.FC<{}> = ({
       minSidebarSize={150}
       orientation='horizontal'
       sidebarIsFirst={true}
-      sidebarHidden={isFullscreen || isTestsSidebarCollapsed}
+      sidebarHidden={isTestsSidebarCollapsed}
       settingName='testListSidebar'
       main={<div className='vbox ui-mode-main'>
+        {isFullscreen && <div className='ui-mode-fullscreen-bar'>
+          <ToolbarButton icon='layout-sidebar-left' title='Show test list' testId='show-tests' onClick={() => {
+            setIsFullscreen(false);
+            setIsTestsSidebarCollapsed(false);
+          }}>Tests</ToolbarButton>
+        </div>}
         {isTestsSidebarCollapsed && !isFullscreen && <div className='ui-mode-show-tests'>
           <ToolbarButton icon='layout-sidebar-left' title='Show test list' onClick={() => setIsTestsSidebarCollapsed(false)} />
         </div>}
@@ -596,6 +609,7 @@ export const UIModeView: React.FC<{}> = ({
           runningState={runningState}
           runTests={runTests}
           onItemSelected={setSelectedItem}
+          onOpenFullscreen={enterFullscreen}
           watchAll={watchAll}
           watchedTreeIds={watchedTreeIds}
           setWatchedTreeIds={setWatchedTreeIds}

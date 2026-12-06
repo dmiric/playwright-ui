@@ -49,11 +49,12 @@ export const TestListView: React.FC<{
   setWatchedTreeIds: (ids: { value: Set<string> }) => void,
   isLoading?: boolean,
   onItemSelected: (item: { treeItem?: TreeItem, testCase?: reporterTypes.TestCase, testFile?: SourceLocation }) => void,
+  onOpenFullscreen: () => void,
   requestedCollapseAllCount: number,
   requestedExpandAllCount: number,
   setFilterText: (text: string) => void,
   onRevealSource: () => void,
-}> = ({ filterText, testModel, testServerConnection, testTree, runTests, runningState, watchAll, watchedTreeIds, setWatchedTreeIds, isLoading, onItemSelected, requestedCollapseAllCount, requestedExpandAllCount, setFilterText, onRevealSource }) => {
+}> = ({ filterText, testModel, testServerConnection, testTree, runTests, runningState, watchAll, watchedTreeIds, setWatchedTreeIds, isLoading, onItemSelected, onOpenFullscreen, requestedCollapseAllCount, requestedExpandAllCount, setFilterText, onRevealSource }) => {
   const [treeState, setTreeState] = React.useState<TreeState>(() => {
     const expandedItems = new Map<string, boolean>();
     for (const item of testTree.flatTreeItems())
@@ -224,6 +225,13 @@ export const TestListView: React.FC<{
     title={treeItem => treeItem.title}
     selectedItem={selectedTreeItem}
     onAccepted={runTreeItem}
+    onItemClicked={(treeItem, event) => {
+      if (event.target instanceof Element && event.target.closest('.toolbar'))
+        return;
+      if (!treeItemHasRecordedTrace(treeItem))
+        return;
+      onOpenFullscreen();
+    }}
     onSelected={treeItem => {
       if (runningState)
         runningState.itemSelectedByUser = true;
@@ -237,6 +245,12 @@ export const TestListView: React.FC<{
     scrollSelectedIntoView={false}
     noItemsMessage={isLoading ? 'Loading\u2026' : 'No tests'} />;
 };
+
+function treeItemHasRecordedTrace(treeItem: TreeItem): boolean {
+  const test = treeItem.kind === 'test' ? treeItem.test : treeItem.kind === 'case' && treeItem.tests.length === 1 ? treeItem.tests[0] : undefined;
+  const result = test?.results[0];
+  return !!result?.attachments.some(attachment => attachment.name === 'trace' && !!attachment.path);
+}
 
 function itemLocation(item: TreeItem | undefined, model: TeleSuiteUpdaterTestModel | undefined): SourceLocation | undefined {
   if (!item || !model)

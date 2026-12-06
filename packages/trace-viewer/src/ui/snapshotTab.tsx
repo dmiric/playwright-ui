@@ -110,7 +110,7 @@ export const SnapshotTabsView: React.FunctionComponent<{
       {onToggleToolbar && <ToolbarButton icon='chevron-up' title='Hide snapshot toolbar' onClick={onToggleToolbar} />}
       {onToggleFullscreen && <ToolbarButton
         icon={isFullscreen ? 'screen-normal' : 'screen-full'}
-        title={isFullscreen ? 'Exit full screen' : 'Full screen'}
+        title={isFullscreen ? 'Exit full screen — F9' : 'Full screen — F9'}
         testId='fullscreen-toggle'
         onClick={onToggleFullscreen} />}
     </Toolbar>}

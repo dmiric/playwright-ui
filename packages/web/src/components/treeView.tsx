@@ -39,6 +39,7 @@ export type TreeViewProps<T> = {
   selectedItem?: T,
   onAccepted?: (item: T) => void,
   onSelected?: (item: T) => void,
+  onItemClicked?: (item: T, event: React.MouseEvent) => void,
   onHighlighted?: (item: T | undefined) => void,
   noItemsMessage?: string,
   dataTestId?: string,
@@ -65,6 +66,7 @@ export function TreeView<T extends TreeItem>({
   selectedItem,
   onAccepted,
   onSelected,
+  onItemClicked,
   onHighlighted,
   treeState,
   setTreeState,
@@ -226,6 +228,7 @@ export function TreeView<T extends TreeItem>({
           treeItems={treeItems}
           selectedItem={selectedItem}
           onSelected={onSelected}
+          onItemClicked={onItemClicked}
           onAccepted={onAccepted}
           isError={isError}
           toggleExpanded={toggleExpanded}
@@ -248,6 +251,7 @@ type TreeItemHeaderProps<T> = {
   treeItems: Map<T, TreeItemData>,
   selectedItem: T | undefined,
   onSelected?: (item: T) => void,
+  onItemClicked?: (item: T, event: React.MouseEvent) => void,
   toggleExpanded: (item: T) => void,
   toggleSubtree: (item: T) => void,
   highlightedItem: T | undefined,
@@ -267,6 +271,7 @@ export function TreeItemHeader<T extends TreeItem>({
   treeItems,
   selectedItem,
   onSelected,
+  onItemClicked,
   highlightedItem,
   setHighlightedItem,
   isError,
@@ -313,6 +318,7 @@ export function TreeItemHeader<T extends TreeItem>({
           return;
         }
         onSelected?.(item);
+        onItemClicked?.(item, event);
       }}
       onMouseEnter={() => setHighlightedItem(item)}
       onMouseLeave={() => setHighlightedItem(undefined)}
@@ -347,6 +353,7 @@ export function TreeItemHeader<T extends TreeItem>({
           treeItems={treeItems}
           selectedItem={selectedItem}
           onSelected={onSelected}
+          onItemClicked={onItemClicked}
           onAccepted={onAccepted}
           isError={isError}
           toggleExpanded={toggleExpanded}

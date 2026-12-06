@@ -136,6 +136,20 @@
   min-width: 0;
 }
 
+.ui-mode-fullscreen-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding-left: 4px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  background: var(--vscode-sideBar-background);
+}
+
+.ui-mode-fullscreen-bar .toolbar-button {
+  gap: 4px;
+}
+
 .ui-mode-show-tests {
   position: absolute;
   top: 4px;

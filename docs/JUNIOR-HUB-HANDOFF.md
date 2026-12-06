@@ -1,6 +1,6 @@
 # Handoff to the Junior Hub session
 
-Date: 29 Nov 2026.
+Date: 6 Dec 2026.
 
 This session only owns and publishes the UI fork. The Junior Hub worktree was
 not changed here. Apply the update below in a Junior Hub session.
@@ -9,14 +9,15 @@ not changed here. Apply the update below in a Junior Hub session.
 
 | | |
 |---|---|
-| UI tag | `ui-v1.63.0-jh.30` |
+| UI tag | `ui-v1.63.0-jh.31` |
 | UI commit | `PENDING` |
 | Playwright | `1.63.0` |
 | Artifact | `dist/playwright-ui/1.63.0/` |
-| Current Junior Hub vendor | `1.63.0-jh.9` (check `apps/site/vendor/playwright-ui/1.63.0/manifest.json`) |
+| Current Junior Hub vendor | `1.63.0-jh.29` (check `apps/site/vendor/playwright-ui/1.63.0/manifest.json`) |
 
-jh.30 includes the saved tree preload; tagged tests and their results appear
-before live discovery finishes. See [SAVED-RUN.md](SAVED-RUN.md).
+jh.31 adds `F9` for the app full screen and opens full screen when a test with a
+recorded trace is clicked. The full screen view now has a test-list button to
+return. See [M3-FULLSCREEN.md](M3-FULLSCREEN.md).
 
 ## Update steps
 
@@ -44,7 +45,7 @@ If the artifact directory is missing, rebuild it in the UI fork:
 ```bash
 cd /home/node/work/playwright-ui
 git fetch --tags
-git checkout ui-v1.63.0-jh.30
+git checkout ui-v1.63.0-jh.31
 ./scripts/package-trace-viewer.sh
 ```
 
@@ -55,7 +56,7 @@ Commit only the vendor change:
 ```bash
 cd /home/node/work/juniorhub
 git add apps/site/vendor/playwright-ui/1.63.0
-git commit -m "chore(ui): update vendored Playwright UI to jh.10"
+git commit -m "chore(ui): update vendored Playwright UI to jh.31"
 git push origin develop
 ```
 
