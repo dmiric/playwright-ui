@@ -1,6 +1,6 @@
 # Getting the forked UI into Junior Hub
 
-Status: **UI artifact jh.31 ready for the Junior Hub handoff** (6 Dec 2026, UI commit `PENDING`).
+Status: **UI artifact jh.31 ready for the Junior Hub handoff** (6 Dec 2026, UI commit `46e7fe0`).
 The sections below are the contract that was built.
 
 The UI fork is only useful to Junior Hub if a forker can clone Junior Hub,
@@ -67,7 +67,7 @@ apps/site/vendor/playwright-ui/1.63.0/
   "playwright": "1.63.0",
   "ui": "1.63.0-jh.31",
   "source": "https://github.com/dmiric/playwright-ui",
-  "commit": "PENDING",
+  "commit": "46e7fe093bf6215d86e05bb22646259d902a8022",
   "files": 19
 }
 ```
